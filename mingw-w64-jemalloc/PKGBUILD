@@ -4,7 +4,7 @@ _realname=jemalloc
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=5.4.0
-pkgrel=1
+pkgrel=2
 pkgdesc="General-purpose scalable concurrent malloc implementation (mingw64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -52,6 +52,7 @@ build() {
   ../${_realname}-${pkgver}/configure \
     --prefix=${MINGW_PREFIX} \
     --enable-autogen \
+    --disable-cxx \
     --with-xslroot=${_XMLROOT} \
     ${_btype}
 
