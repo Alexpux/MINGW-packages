@@ -21,6 +21,28 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
 * FBBuildOptions.cmake: honour USE_STATIC_DEPS_ON_UNIX on MinGW as well.
 * logging/example: link ws2_32.
 
+--- a/cmake/folly-config.cmake.in
++++ b/cmake/folly-config.cmake.in
+@@ -34,7 +34,18 @@
+ set(FOLLY_LIBRARIES Folly::folly)
+ 
+ # Find folly's dependencies
+-find_dependency(fmt)
++find_dependency(fmt CONFIG)
++find_dependency(FastFloat CONFIG)
++set(GFLAGS_USE_TARGET_NAMESPACE ON)
++find_dependency(gflags CONFIG)
++find_dependency(glog CONFIG)
++find_dependency(Libevent CONFIG)
++find_dependency(ZLIB)
++#find_dependency(BZip2 CONFIG)
++#find_dependency(lz4 CONFIG)
++find_dependency(zstd CONFIG)
++find_dependency(Snappy CONFIG)
++find_dependency(sodium)
+ 
+ # Boost is optional, and only folly/cli's ProgramOptions and the libraries
+ # that need Boost.Regex link it: program_options if folly built the first and
 --- a/cmake/folly-deps.cmake
 +++ b/cmake/folly-deps.cmake
 @@ -43,7 +43,7 @@

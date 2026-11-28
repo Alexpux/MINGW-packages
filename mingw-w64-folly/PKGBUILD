@@ -7,12 +7,13 @@ pkgver=2026.11.23.00
 pkgrel=1
 pkgdesc="An open-source C++ library developed and used at Facebook (mingw-w64)"
 arch=('any')
-_use_nglog=no
+_use_nglog=yes
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url='https://github.com/facebook/folly'
 license=('spdx:Apache-2.0')
 depends=("${MINGW_PACKAGE_PREFIX}-cc-libs"
          "${MINGW_PACKAGE_PREFIX}-bzip2"
+         "${MINGW_PACKAGE_PREFIX}-fast_float"
          "${MINGW_PACKAGE_PREFIX}-fmt"
          $([[ "$_use_nglog" == "yes" ]] && echo "${MINGW_PACKAGE_PREFIX}-ng-log" || echo "${MINGW_PACKAGE_PREFIX}-glog")
          "${MINGW_PACKAGE_PREFIX}-jemalloc"
@@ -29,8 +30,7 @@ depends=("${MINGW_PACKAGE_PREFIX}-cc-libs"
 makedepends=("${MINGW_PACKAGE_PREFIX}-boost"
              "${MINGW_PACKAGE_PREFIX}-cc"
              "${MINGW_PACKAGE_PREFIX}-cmake"
-             "${MINGW_PACKAGE_PREFIX}-ninja"
-             "${MINGW_PACKAGE_PREFIX}-fast_float")
+             "${MINGW_PACKAGE_PREFIX}-ninja")
 checkdepends=("${MINGW_PACKAGE_PREFIX}-gtest")
 source=("https://github.com/facebook/folly/archive/v${pkgver}/${_realname}-${pkgver}.tar.gz"
         0001-cmake-mingw-deps.patch
@@ -52,8 +52,8 @@ source=("https://github.com/facebook/folly/archive/v${pkgver}/${_realname}-${pkg
         0017-mingw-tests.patch
         0018-mingw-arm64-fcontext.patch)
 sha256sums=('44946e05dbeb6cf1d74ff590c76586e87de54fdf7e045388341b5755af8edb0b'
-            'a061f1a567f7b01c7b91cb39a715a4a11d54b0766894914eb8aa3baedaa6aab7'
-            '46b36d900c15d587487a683a7c3b04f7edc1e106a203d2bc025a46f88fe72a4b'
+            'c5f9774a06d2ffdae7393a42349dd3610f1e5a77a64f5d9c93a240425e483487'
+            '435b80199ada86146914d84c21f23985bdba422fddb53dfb64187ac39be4744d'
             '486a3f4fd323f8d4c416d7a2fed3660b467922aae6b38bb4ec196f0694624804'
             '3c2f1500f148d6973cfee851e16968d60b30c39b111be03983b9efb0d432dc9c'
             'f281d604c20158e3911443af54b34c11e56424c3b2819275e48a7294d3284c0d'
@@ -113,10 +113,10 @@ prepare() {
   rm -f tool/fbcode_builder/CMake/FindGflags.cmake
   rm -f tool/fbcode_builder/CMake/FindGlog.cmake
   rm -f tool/fbcode_builder/CMake/FindLibevent.cmake
-  rm -f CMake/FindFastFloat.cmake
-  rm -f CMake/FindFmt.cmake
-  rm -f CMake/FindLZ4.cmake
-  rm -f CMake/FindSnappy.cmake
+  rm -f cmake/FindFastFloat.cmake
+  rm -f cmake/FindFmt.cmake
+  rm -f cmake/FindLZ4.cmake
+  rm -f cmake/FindSnappy.cmake
 }
 
 build() {
@@ -135,7 +135,6 @@ build() {
       -DCMAKE_INSTALL_PREFIX="${MINGW_PREFIX}" \
       -DPYTHON_EXTENSIONS=OFF \
       -DBUILD_SHARED_LIBS=ON \
-      -DBUILD_WITH_JEMALLOC=ON \
       -DUSE_STATIC_DEPS_ON_UNIX=OFF \
       -DCMAKE_POLICY_DEFAULT_CMP0167=NEW \
       -DGFLAGS_USE_TARGET_NAMESPACE=ON \
@@ -162,6 +161,11 @@ package() {
   cd "${srcdir}/build-${MSYSTEM}"
 
   DESTDIR="${pkgdir}" "${MINGW_PREFIX}"/bin/cmake.exe --install .
+
+  # Fix cmake files
+  local PREFIX_WIN=$(cygpath -am ${MINGW_PREFIX})
+  find "${pkgdir}${MINGW_PREFIX}/lib/cmake" -type f -name '*.cmake' \
+    -exec sed -i -e "s|${PREFIX_WIN}|\$\{_IMPORT_PREFIX\}|g" {} \;
 
   install -d "$pkgdir${MINGW_PREFIX}"/share/licenses/${_realname}
   install -Dm644 "${srcdir}"/${_realname}-${pkgver}/LICENSE* -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}"
