@@ -17,6 +17,10 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
 * cmake/FollyFunctions.cmake: every test had a hardcoded TIMEOUT 120, which
   ctest --timeout cannot raise; some slow tests need longer on Windows. Make
   it the FOLLY_TEST_TIMEOUT cache variable (default 120).
+* cmake/FollyFunctions.cmake: the libraries kept out of the monolithic folly
+  (follybenchmark, folly_memcpy-use, the crypto ones, ...) were installed
+  with LIBRARY and ARCHIVE destinations only. A DLL is a RUNTIME artifact,
+  so only the import libraries were installed and the DLLs were missing.
 --- a/cmake/folly-deps.cmake
 +++ b/cmake/folly-deps.cmake
 @@ -367,6 +367,13 @@
@@ -140,3 +144,16 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
          endif ()
        endif ()
        if (NOT "x${test_${cur_test}_content_dir}" STREQUAL "x")
+@@ -870,10 +875,11 @@
+                                "${_target_name}|PRIVATE|${_deps_str}")
+     endif ()
+ 
+-    # Install the SHARED library
++    # Install the SHARED library (a DLL is a RUNTIME artifact)
+     install(
+       TARGETS ${_target_name}
+       EXPORT folly
++      RUNTIME DESTINATION bin
+       LIBRARY DESTINATION ${LIB_INSTALL_DIR}
+       ARCHIVE DESTINATION ${LIB_INSTALL_DIR})
+   else ()
