@@ -49,7 +49,8 @@ source=("https://github.com/facebook/folly/archive/v${pkgver}/${_realname}-${pkg
         0014-mingw-cmake-deps-test-main.patch
         0015-mingw-winpthreads-key-destructors.patch
         0016-atomic-shared-ptr-windows-libcxx.patch
-        0017-mingw-tests.patch)
+        0017-mingw-tests.patch
+        0018-mingw-arm64-fcontext.patch)
 sha256sums=('44946e05dbeb6cf1d74ff590c76586e87de54fdf7e045388341b5755af8edb0b'
             'a061f1a567f7b01c7b91cb39a715a4a11d54b0766894914eb8aa3baedaa6aab7'
             '46b36d900c15d587487a683a7c3b04f7edc1e106a203d2bc025a46f88fe72a4b'
@@ -67,7 +68,8 @@ sha256sums=('44946e05dbeb6cf1d74ff590c76586e87de54fdf7e045388341b5755af8edb0b'
             'fc3a5c5003ea76e7380914826028764c7ee46041ba1bf4d9395baeaef432fb87'
             'cb1d6d12b199ca71bbe092e28e345ac727a12ea90c326e2e5ce62762e3a37495'
             '7b3427e6e3dbe952e8769a26ba5bf29d2d76142f550329a1a815a9073b1f8e73'
-            'ab124d64ce0ac5ed2c1d51770dbeef9bdaecb27fa53f1a32210191cf8c2f6b77')
+            'ab124d64ce0ac5ed2c1d51770dbeef9bdaecb27fa53f1a32210191cf8c2f6b77'
+            'be21a96ea00031bfe746ba96e859f0f2ac6019c43d70adc7b8c6e14a9cf62dc8')
 #options=(debug !strip)
 
 # Helper macros to help make tasks easier #
@@ -97,7 +99,8 @@ prepare() {
     0014-mingw-cmake-deps-test-main.patch \
     0015-mingw-winpthreads-key-destructors.patch \
     0016-atomic-shared-ptr-windows-libcxx.patch \
-    0017-mingw-tests.patch
+    0017-mingw-tests.patch \
+    0018-mingw-arm64-fcontext.patch
 
   # Made against the tree with all the patches above applied
   if [[ "${_use_nglog}" == "yes" ]]; then
