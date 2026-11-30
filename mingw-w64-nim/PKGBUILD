@@ -6,7 +6,7 @@ _realname=nim
 pkgbase=mingw-w64-${_realname}
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=2.4.2
-pkgrel=1
+pkgrel=2
 pkgdesc='Imperative, multi-paradigm, compiled programming language (mingw-w64)'
 arch=('any')
 mingw_arch=('ucrt64')
@@ -104,10 +104,12 @@ package() {
   ./koch install "${pkgdir}"
 
   mkdir -p "${pkgdir}${MINGW_PREFIX}/lib"
-  cp -a lib "${pkgdir}${MINGW_PREFIX}/lib/nim"
-  cp -a compiler "${pkgdir}${MINGW_PREFIX}/lib/nim"
+  cp -a lib "${pkgdir}"${MINGW_PREFIX}/lib/nim
+  cp -a compiler "${pkgdir}"${MINGW_PREFIX}/lib/nim
   mkdir -p "${pkgdir}"${MINGW_PREFIX}/lib/nim/dist
-  cp -a dist/checksums "${pkgdir}${MINGW_PREFIX}/lib/nim/dist/checksums"
+  cp -a dist/checksums "${pkgdir}"${MINGW_PREFIX}/lib/nim/dist/checksums
+  mkdir -p "${pkgdir}"${MINGW_PREFIX}/lib/nim/dist/nimony
+  cp -a dist/nimony/src "${pkgdir}"${MINGW_PREFIX}/lib/nim/dist/nimony/src
 
   mkdir -p "${pkgdir}${MINGW_PREFIX}/bin"
   cp "lib/libnimrtl.dll" "${pkgdir}${MINGW_PREFIX}/bin"
