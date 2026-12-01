@@ -8,7 +8,7 @@ pkgver=3.9.0
 pkgrel=1
 pkgdesc="A blocking, shuffling and lossless compression library (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 msys2_repository_url='https://github.com/Blosc/c-blosc2'
 msys2_references=(
   'anitya: 364020'
