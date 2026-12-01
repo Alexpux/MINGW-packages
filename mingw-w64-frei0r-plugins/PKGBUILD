@@ -6,7 +6,7 @@ _realname=frei0r-plugins
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=3.7.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Minimalistic plugin API for video effects (mingw-w64)'
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -17,18 +17,21 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-cc-libs"
 )
 makedepends=(
-  "${MINGW_PACKAGE_PREFIX}-cairo"
   "${MINGW_PACKAGE_PREFIX}-cc"
   "${MINGW_PACKAGE_PREFIX}-cmake"
-  "${MINGW_PACKAGE_PREFIX}-gavl"
   "${MINGW_PACKAGE_PREFIX}-ninja"
-  "${MINGW_PACKAGE_PREFIX}-opencv"
+   $([[ ${MSYSTEM} == MINGW64 ]] || echo \
+     "${MINGW_PACKAGE_PREFIX}-cairo" \
+     "${MINGW_PACKAGE_PREFIX}-gavl" \
+     "${MINGW_PACKAGE_PREFIX}-opencv")
 )
+if [[ ${MSYSTEM} != MINGW64 ]]; then
 optdepends=(
   "${MINGW_PACKAGE_PREFIX}-cairo: cairoaffineblend, cairoblend, cairogradient and cairoimagegrid plugins"
   "${MINGW_PACKAGE_PREFIX}-gavl: rgbparade, scale0tilt and vectorscope plugins"
   "${MINGW_PACKAGE_PREFIX}-opencv: facebl0r and facedetect plugins"
 )
+fi
 checkdepends=("${MINGW_PACKAGE_PREFIX}-dlfcn")
 source=(
   "https://github.com/dyne/frei0r/archive/v${pkgver}/${_realname}-${pkgver}.tar.gz"
@@ -55,8 +58,8 @@ build() {
     _extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
   fi
 
-  if [[ ${CARCH} == i686 ]]; then
-    _extra_config+=("-DWITHOUT_OPENCV=ON" "-DWITHOUT_GAVL=ON")
+  if [[ ${MSYSTEM} == MINGW64 ]]; then
+    _extra_config+=("-DWITHOUT_OPENCV=ON" "-DWITHOUT_GAVL=ON" "-DWITHOUT_CAIRO=ON")
   fi
 
   MSYS2_ARG_CONV_EXCL="-DCMAKE_INSTALL_PREFIX=" \
@@ -75,9 +78,12 @@ build() {
 check() {
   cmake -S frei0r-${pkgver} -B build-${MSYSTEM} -DBUILD_TESTING=ON
   cmake --build build-${MSYSTEM}
-  ctest --test-dir build-${MSYSTEM} --output-on-failure || true
+  ctest --test-dir build-${MSYSTEM} --output-on-failure --parallel $(nproc) || true
 }
 
 package() {
   DESTDIR="${pkgdir}" cmake --install build-${MSYSTEM}
+
+  install -Dm644 "${srcdir}"/frei0r-${pkgver}/COPYING \
+    "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/LICENSE
 }
