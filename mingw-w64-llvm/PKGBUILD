@@ -31,7 +31,7 @@ pkgname=(
 )
 _pkgver=23.1.6
 pkgver=${_pkgver/-/}
-pkgrel=2
+pkgrel=3
 pkgdesc="C language family frontend for LLVM (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -170,7 +170,7 @@ build() {
     -DFFI_INCLUDE_DIR="${FFI_INCLUDE_DIR}")
 
   if [ "${_compiler}" == "clang" ]; then
-    export CC='clang'
+    export CC='clang --driver-mode=gcc' # temporary solution for hardlink issue caused by #32722
     export CXX='clang++'
   fi
 
@@ -324,9 +324,6 @@ package_clang() {
   rm -rf "${srcdir}"/clang-libs
   mkdir -p "${srcdir}"/clang-libs/${MINGW_PREFIX}/bin
   mv -f "${pkgdir}"${MINGW_PREFIX}/bin/libclang{,-cpp}.dll "${srcdir}"/clang-libs/${MINGW_PREFIX}/bin
-
-  # Dedup
-  hardlink -c -v "${pkgdir}"
 }
 
 package_clang-libs() {
@@ -403,10 +400,9 @@ package_gcc-compat() {
 
   mkdir -p "${pkgdir}"${MINGW_PREFIX}/bin
 
-  # Use hardlinks
   local _alias
   for _alias in gcc g++ ${MINGW_CHOST}-gcc ${MINGW_CHOST}-g++; do
-    ln -vf "${srcdir}"/build-${MSYSTEM}/bin/clang.exe "${pkgdir}"${MINGW_PREFIX}/bin/${_alias}.exe
+    cp -f "${srcdir}"/build-${MSYSTEM}/bin/clang.exe "${pkgdir}"${MINGW_PREFIX}/bin/${_alias}.exe
   done
 }
 
@@ -422,13 +418,11 @@ package_lld() {
 
   DESTDIR="${pkgdir}" cmake --install "${srcdir}"/build-${MSYSTEM}/tools/lld
   if (( _clangprefix )); then
-    ln -vf "${pkgdir}"${MINGW_PREFIX}/bin/lld.exe "${pkgdir}"${MINGW_PREFIX}/bin/ld.exe
+    install -Dm755 "${pkgdir}"${MINGW_PREFIX}/bin/lld.exe "${pkgdir}"${MINGW_PREFIX}/bin/ld.exe
   fi
 
   install -Dm644 "${srcdir}"/${_pkgfn}/lld/LICENSE.TXT \
     "${pkgdir}"${MINGW_PREFIX}/share/licenses/lld/LICENSE
-  # Dedup
-  hardlink -c -v "${pkgdir}"${MINGW_PREFIX}/bin
 }
 
 package_llvm() {
@@ -489,7 +483,7 @@ package_llvm-tools() {
 
   # Provide gcov on CLANG*
   if (( _clangprefix )) ; then
-    ln -vf "${pkgdir}"${MINGW_PREFIX}/bin/llvm-cov.exe "${pkgdir}"${MINGW_PREFIX}/bin/gcov.exe
+    cp "${pkgdir}"${MINGW_PREFIX}/bin/llvm-cov.exe "${pkgdir}"${MINGW_PREFIX}/bin/gcov.exe
   fi
 }
 
