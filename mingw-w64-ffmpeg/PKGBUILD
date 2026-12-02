@@ -7,7 +7,7 @@ _realname=ffmpeg
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=9.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Complete solution to record, convert and stream audio and video (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -28,7 +28,9 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-freetype"
   "${MINGW_PACKAGE_PREFIX}-frei0r-plugins"
   "${MINGW_PACKAGE_PREFIX}-fribidi"
-  "${MINGW_PACKAGE_PREFIX}-ggml"
+  $([[ ${MSYSTEM} == MINGW64 ]] || echo \
+    "${MINGW_PACKAGE_PREFIX}-ggml" \
+    "${MINGW_PACKAGE_PREFIX}-whisper.cpp")
   "${MINGW_PACKAGE_PREFIX}-gmp"
   "${MINGW_PACKAGE_PREFIX}-gnutls"
   "${MINGW_PACKAGE_PREFIX}-gsm"
@@ -67,7 +69,6 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-svt-av1"
   "${MINGW_PACKAGE_PREFIX}-vid.stab"
   "${MINGW_PACKAGE_PREFIX}-vulkan"
-  "${MINGW_PACKAGE_PREFIX}-whisper.cpp"
   "${MINGW_PACKAGE_PREFIX}-x265"
   "${MINGW_PACKAGE_PREFIX}-xvidcore"
   "${MINGW_PACKAGE_PREFIX}-zimg"
@@ -127,9 +128,9 @@ build() {
     --disable-debug
     --disable-stripping
     --disable-doc
-    --enable-dxva2
     --enable-d3d11va
     --enable-d3d12va
+    --enable-dxva2
     --enable-frei0r
     --enable-gmp
     --enable-gnutls
@@ -147,26 +148,32 @@ build() {
     --enable-libgsm
     --enable-libharfbuzz
     --enable-libjxl
+    --enable-liblc3
     --enable-libmodplug
     --enable-libmp3lame
     --enable-libopencore_amrnb
     --enable-libopencore_amrwb
     --enable-libopenjpeg
     --enable-libopus
+    --enable-libplacebo
+    --enable-librav1e
+    --enable-librsvg
     --enable-librtmp
-    --enable-libssh
     --enable-libsoxr
     --enable-libspeex
     --enable-libsrt
+    --enable-libssh
+    --enable-libsvtav1
     --enable-libtheora
     --enable-libvidstab
     --enable-libvorbis
-    --enable-libx264
-    --enable-libx265
-    --enable-libxvid
+    --enable-libvpl
     --enable-libvpx
     --enable-libwebp
+    --enable-libx264
+    --enable-libx265
     --enable-libxml2
+    --enable-libxvid
     --enable-libzimg
     --enable-libzvbi
     --enable-openal
@@ -176,16 +183,10 @@ build() {
     --enable-version3
     --enable-vulkan
     --enable-zlib
-    --enable-libvpl
   )
 
-  if [[ "${CARCH}" != "i686" ]]; then
+  if [[ "${MSYSTEM}" != "MINGW64" ]]; then
     common_config+=(
-      --enable-liblc3
-      --enable-libplacebo
-      --enable-librav1e
-      --enable-librsvg
-      --enable-libsvtav1
       --enable-whisper
     )
   fi
