@@ -8,7 +8,7 @@ pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}-cairo"
   "${MINGW_PACKAGE_PREFIX}-${_realname}-icu"
   "${MINGW_PACKAGE_PREFIX}-${_realname}-utils"
-  "${MINGW_PACKAGE_PREFIX}-${_realname}-docs")
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-docs"
 )
 pkgver=15.2.0
 pkgrel=1
@@ -41,7 +41,7 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cairo"
   "${MINGW_PACKAGE_PREFIX}-chafa"
   "${MINGW_PACKAGE_PREFIX}-gtk-doc"
-  "${MINGW_PACKAGE_PREFIX}-icu")
+  "${MINGW_PACKAGE_PREFIX}-icu"
 )
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-fonttools"
@@ -93,8 +93,6 @@ build() {
     -Dtests=disabled
     -Dgpu=disabled
   )
-
-      ""
 
   CFLAGS+=" ${_static_flags[@]}" \
     CXXFLAGS+=" ${_static_flags[@]}" \

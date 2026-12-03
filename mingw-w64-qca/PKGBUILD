@@ -100,7 +100,6 @@ build() {
     -B build-${MSYSTEM}-qt6
 
   ${MINGW_PREFIX}/bin/cmake --build build-${MSYSTEM}-qt6
-  fi
 }
 
 package_qca-qt5() {
@@ -115,7 +114,6 @@ package_qca-qt6() {
   depends+=("${MINGW_PACKAGE_PREFIX}-qt6-base"
             "${MINGW_PACKAGE_PREFIX}-qt6-5compat")
   install=${_realname}-qt6-${MSYSTEM}.install
-  cd "${srcdir}"/build-${MSYSTEM}-qt6
   DESTDIR="${pkgdir}" cmake --install build-${MSYSTEM}-qt6
   install -Dm644 "${srcdir}"/${_realname}-${pkgver}/COPYING \
     "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}-qt6/COPYING
