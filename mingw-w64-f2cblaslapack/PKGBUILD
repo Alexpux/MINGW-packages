@@ -41,13 +41,8 @@ prepare() {
   # Commands used after the static libraries have been built:
   # dlltool --export-all-symbols -z blas/libf2cblas.def libf2cblas.a
   # dlltool --export-all-symbols -z lapack/libf2clapack.def libf2clapack.a
-  if [[ "${CARCH}" == "i686" ]]; then
-    cp "${srcdir}"/libf2cblas-i686.def "${srcdir}"/${_realname}-${pkgver}/blas/libf2cblas.def
-    cp "${srcdir}"/libf2clapack-i686.def "${srcdir}"/${_realname}-${pkgver}/lapack/libf2clapack.def
-  else
-    cp "${srcdir}"/libf2cblas-x86_64.def "${srcdir}"/${_realname}-${pkgver}/blas/libf2cblas.def
-    cp "${srcdir}"/libf2clapack-x86_64.def "${srcdir}"/${_realname}-${pkgver}/lapack/libf2clapack.def
-  fi
+  cp "${srcdir}"/libf2cblas-x86_64.def "${srcdir}"/${_realname}-${pkgver}/blas/libf2cblas.def
+  cp "${srcdir}"/libf2clapack-x86_64.def "${srcdir}"/${_realname}-${pkgver}/lapack/libf2clapack.def
 }
 
 build() {

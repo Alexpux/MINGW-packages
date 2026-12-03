@@ -24,13 +24,11 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-libxslt"
   "${MINGW_PACKAGE_PREFIX}-python"
 )
-if [[ ${CARCH} != i686 ]]; then
 optdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-beautifulsoup4: support for parsing not well formed HTML"
   "${MINGW_PACKAGE_PREFIX}-python-cssselect: support for cssselect"
   "${MINGW_PACKAGE_PREFIX}-python-html5lib: support for html5lib parser"
 )
-fi
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
   "${MINGW_PACKAGE_PREFIX}-cython"

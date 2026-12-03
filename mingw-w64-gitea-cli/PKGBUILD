@@ -43,7 +43,7 @@ build() {
   export CGO_LDFLAGS="${LDFLAGS}"
   export GO_LDFLAGS="-s -w"
   case "${CARCH}" in
-    i686|x86_64)
+    x86_64)
       GOFLAGS+=" -buildmode=pie"
       ;;
   esac

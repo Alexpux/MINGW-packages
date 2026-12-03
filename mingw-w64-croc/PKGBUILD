@@ -38,7 +38,7 @@ build() {
   export GOFLAGS='-trimpath -ldflags=-linkmode=external -mod=vendor -modcacherw -buildvcs=false'
 
   case "${CARCH}" in
-    i686|x86_64)
+    x86_64)
       GOFLAGS+=" -buildmode=pie"
       ;;
   esac

@@ -62,10 +62,6 @@ build() {
   windres --input PC/launcher.rc --output PC/resources.o --output-format=coff
 
   case "${MINGW_CHOST}" in
-  i686-w64-mingw32)
-    cc $_cli_cflags -o distlib/t32.exe PC/launcher.c PC/resources.o $_cli_lflags
-    cc $_gui_cflags -o distlib/w32.exe PC/launcher.c PC/resources.o $_gui_lflags
-    ;;
   x86_64-w64-mingw32)
     cc $_cli_cflags -o distlib/t64.exe PC/launcher.c PC/resources.o $_cli_lflags
     cc $_gui_cflags -o distlib/w64.exe PC/launcher.c PC/resources.o $_gui_lflags

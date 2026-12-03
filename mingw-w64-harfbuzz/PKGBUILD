@@ -5,11 +5,10 @@ _realname=harfbuzz
 pkgbase="mingw-w64-${_realname}"
 pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}"
-  $([[ ${CARCH} == i686 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-cairo" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-icu" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-utils" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-docs")
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-cairo"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-icu"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-utils"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-docs")
 )
 pkgver=15.2.0
 pkgrel=1
@@ -39,11 +38,10 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-pkgconf"
   "${MINGW_PACKAGE_PREFIX}-python"
   "${MINGW_PACKAGE_PREFIX}-ragel"
-  $([[ ${CARCH} == i686 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-cairo" \
-    "${MINGW_PACKAGE_PREFIX}-chafa" \
-    "${MINGW_PACKAGE_PREFIX}-gtk-doc" \
-    "${MINGW_PACKAGE_PREFIX}-icu")
+  "${MINGW_PACKAGE_PREFIX}-cairo"
+  "${MINGW_PACKAGE_PREFIX}-chafa"
+  "${MINGW_PACKAGE_PREFIX}-gtk-doc"
+  "${MINGW_PACKAGE_PREFIX}-icu")
 )
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-fonttools"
@@ -83,31 +81,20 @@ build() {
     --buildtype=plain
     --wrap-mode=nofallback
     -Dauto_features=enabled
+    -Dchafa=enabled
+    -Dcairo=enabled
+    -Ddocs=enabled
+    -Ddirectwrite=enabled
     -Dgobject=enabled
     -Dgraphite2=enabled
     -Dgdi=enabled
-    -Ddirectwrite=enabled
+    -Dicu=enabled
+    -Dutilities=enabled
     -Dtests=disabled
     -Dgpu=disabled
   )
 
-  if [[ ${CARCH} != i686 ]]; then
-    _meson_opts+=(
-      "-Dchafa=enabled"
-      "-Dcairo=enabled"
-      "-Dicu=enabled"
-      "-Ddocs=enabled"
-      "-Dutilities=enabled"
-    )
-  else
-    _meson_opts+=(
-      "-Dchafa=disabled"
-      "-Dcairo=disabled"
-      "-Dicu=disabled"
-      "-Ddocs=disabled"
-      "-Dutilities=disabled"
-    )
-  fi
+      ""
 
   CFLAGS+=" ${_static_flags[@]}" \
     CXXFLAGS+=" ${_static_flags[@]}" \
@@ -147,8 +134,6 @@ package_harfbuzz() {
 
   meson install -C "build-${MSYSTEM}-shared" --destdir "${pkgdir}"
 
-  if [[ ${CARCH} != i686 ]]; then
-
   mkdir -p "${srcdir}/dest-docs${MINGW_PREFIX}/share"
   mv "${pkgdir}${MINGW_PREFIX}/share/gtk-doc" "${srcdir}/dest-docs${MINGW_PREFIX}/share/gtk-doc"
 
@@ -170,8 +155,6 @@ package_harfbuzz() {
   mv "${pkgdir}${MINGW_PREFIX}"/include/harfbuzz/hb-icu.h "${srcdir}/dest-icu${MINGW_PREFIX}/include/harfbuzz/"
   mv "${pkgdir}${MINGW_PREFIX}"/lib/libharfbuzz-icu*.a "${srcdir}/dest-icu${MINGW_PREFIX}/lib/"
   mv "${pkgdir}${MINGW_PREFIX}"/lib/pkgconfig/harfbuzz-icu.pc "${srcdir}/dest-icu${MINGW_PREFIX}/lib/pkgconfig/"
-
-  fi
 
   cd "${srcdir}/${_realname}-${pkgver}"
   install -Dm644 COPYING -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}"
@@ -203,7 +186,7 @@ package_harfbuzz-utils() {
     "${MINGW_PACKAGE_PREFIX}-cairo"
     "${MINGW_PACKAGE_PREFIX}-harfbuzz"
     "${MINGW_PACKAGE_PREFIX}-harfbuzz-cairo"
-    $([[ ${CARCH} == i686 ]] || echo "${MINGW_PACKAGE_PREFIX}-chafa")
+    "${MINGW_PACKAGE_PREFIX}-chafa"
   )
 
   mv "${srcdir}/dest-utils/"* "${pkgdir}/"

@@ -35,7 +35,7 @@ build() {
                     # -X 'github.com/dundee/gdu/v5/build.Time=${_DATE}'"
 
   case "${CARCH}" in
-    i686|x86_64)
+    x86_64)
       GOFLAGS+=" -buildmode=pie"
       ;;
   esac

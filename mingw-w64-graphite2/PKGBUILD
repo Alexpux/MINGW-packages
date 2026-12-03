@@ -64,7 +64,7 @@ prepare() {
 
 check() {
   cd "${srcdir}"/build-${MSYSTEM}
-  # we also want to use mingw-w64-x86_64 and mingw-w64-i686 versions of python
+  # we also want to use mingw-w64-python
   mkdir -p "${srcdir}"/${_realname}-${pkgver}/tests/backup
   cp "${srcdir}"/${_realname}-${pkgver}/tests/{corrupt.py,defuzz,fnttxtrender,hbspeeds,jsoncmp,trace2svg} \
    "${srcdir}""/${_realname}-${pkgver}/tests/backup"

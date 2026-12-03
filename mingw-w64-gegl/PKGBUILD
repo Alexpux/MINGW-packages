@@ -52,7 +52,7 @@ depends=("${MINGW_PACKAGE_PREFIX}-babl"
          "${MINGW_PACKAGE_PREFIX}-poppler"
          "${MINGW_PACKAGE_PREFIX}-sdl2"
          "${MINGW_PACKAGE_PREFIX}-sdl3"
-         $([[ ${CARCH} == i686 ]] || echo "${MINGW_PACKAGE_PREFIX}-suitesparse"))
+         "${MINGW_PACKAGE_PREFIX}-suitesparse")
 noextract=("${_realname}-${pkgver}.tar.xz")
 source=(https://download.gimp.org/pub/gegl/${pkgver%.*}/${_realname}-${pkgver}.tar.xz)
 sha256sums=('ccbb8cdd1db56ecd4ece5dbabae0118ab2c46b5b3439c94f3cec467798ce956d')
@@ -77,7 +77,6 @@ build() {
     -Dsdl1=disabled \
     -Dintrospection=true \
     -Ddocs=false \
-    $([[ ${CARCH} == i686 ]] && echo "-Dumfpack=disabled") \
     ../${_realname}-${pkgver}
 
   meson compile

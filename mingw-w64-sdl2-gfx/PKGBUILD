@@ -33,7 +33,7 @@ build() {
 
   local extra_config=""
   case "${CARCH}" in
-    i686|x86_64)
+    x86_64)
       ;;
     *)
       extra_config+="--disable-mmx"

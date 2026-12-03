@@ -33,9 +33,8 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-openh264"
   "${MINGW_PACKAGE_PREFIX}-openjpeg2"
   "${MINGW_PACKAGE_PREFIX}-openjph"
-  $([[ ${CARCH} == i686 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-rav1e" \
-    "${MINGW_PACKAGE_PREFIX}-svt-av1")
+  "${MINGW_PACKAGE_PREFIX}-rav1e" 
+  "${MINGW_PACKAGE_PREFIX}-svt-av1"
   "${MINGW_PACKAGE_PREFIX}-sdl2"
   "${MINGW_PACKAGE_PREFIX}-x265"
   "${MINGW_PACKAGE_PREFIX}-zlib"
@@ -59,12 +58,6 @@ build() {
     extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
   fi
 
-  if [[ ${CARCH} == i686 ]]; then
-    extra_config+=("-DWITH_RAV1E=OFF" "-DWITH_SvtEnc=OFF")
-  else
-    extra_config+=("-DWITH_RAV1E=ON" "-DWITH_SvtEnc=ON")
-  fi
-
   # Keep "-DX265_API_IMPORTS" flag due to https://github.com/strukturag/libheif/issues/357
   MSYS2_ARG_CONV_EXCL="-DCMAKE_INSTALL_PREFIX=" \
     cmake -Wno-author \
@@ -82,6 +75,8 @@ build() {
       -DWITH_OpenJPEG_DECODER=ON \
       -DWITH_OpenJPEG_ENCODER=ON \
       -DWITH_OPENJPH_ENCODER=ON \
+      -DWITH_RAV1E=ON \
+      -DWITH_SvtEnc=ON \
       -DX265_CFLAGS="-DX265_API_IMPORTS" \
       ../${_realname}-${pkgver}
 

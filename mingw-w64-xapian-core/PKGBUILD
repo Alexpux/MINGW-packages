@@ -19,7 +19,7 @@ license=('spdx:GPL-2.0-or-later')
 depends=(
   "${MINGW_PACKAGE_PREFIX}-cc-libs"
   "${MINGW_PACKAGE_PREFIX}-zlib"
-  $([[ ${MSYSTEM} == MINGW32 ]] || echo "${MINGW_PACKAGE_PREFIX}-icu")
+  "${MINGW_PACKAGE_PREFIX}-icu"
 )
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-autotools"
