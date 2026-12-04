@@ -11,7 +11,7 @@ pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}"
          "${MINGW_PACKAGE_PREFIX}-${_realname}-debug")
 _qtver=6.12.1
 pkgver=${_qtver/-/}
-pkgrel=1
+pkgrel=2
 pkgdesc="A cross-platform application and UI framework (mingw-w64)"
 arch=(any)
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -45,9 +45,10 @@ makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
              "${MINGW_PACKAGE_PREFIX}-xmlstarlet"
              "${MINGW_PACKAGE_PREFIX}-vulkan-loader"
              "${MINGW_PACKAGE_PREFIX}-vulkan-headers"
-             "${MINGW_PACKAGE_PREFIX}-firebird"
-             "${MINGW_PACKAGE_PREFIX}-libmariadbclient"
-             "${MINGW_PACKAGE_PREFIX}-postgresql"
+             $([[ ${MSYSTEM} == MINGW64 ]] || echo \
+             "${MINGW_PACKAGE_PREFIX}-firebird" \
+             "${MINGW_PACKAGE_PREFIX}-libmariadbclient" \
+             "${MINGW_PACKAGE_PREFIX}-postgresql")
              "rsync")
 _pkgfn="${_realname/6-/}-everywhere-src-${_qtver}"
 source=("https://download.qt.io/official_releases/qt/${pkgver%.*}/${_qtver}/submodules/${_pkgfn}.tar.xz"
@@ -137,6 +138,13 @@ build() {
     CXXFLAGS+=" -Wno-character-conversion -Wno-implicit-function-declaration"
   fi
 
+  declare -a _extra_config=()
+  if [[ ${MSYSTEM} == MINGW64 ]]; then
+    _extra_config+=("-DFEATURE_sql_ibase=OFF" "-DFEATURE_sql_mysql=OFF" "-DFEATURE_sql_psql=OFF")
+  else
+    _extra_config+=("-DFEATURE_sql_ibase=ON" "-DFEATURE_sql_mysql=ON" "-DFEATURE_sql_psql=ON")
+  fi
+
   MSYS2_ARG_CONV_EXCL="-DCMAKE_INSTALL_PREFIX=" \
   ${MINGW_PREFIX}/bin/cmake -Wno-author \
     --log-level=STATUS \
@@ -168,10 +176,7 @@ build() {
     -DFEATURE_pkg_config=ON \
     -DFEATURE_vulkan=ON \
     -DFEATURE_sql_sqlite=ON \
-    -DFEATURE_sql_psql=ON \
-    -DFEATURE_sql_mysql=ON \
     -DFEATURE_sql_odbc=ON \
-    -DFEATURE_sql_ibase=ON \
     -DFEATURE_gtk3=OFF \
     -DFEATURE_regularexpression=ON \
     -DFEATURE_cxx20=ON \
@@ -179,6 +184,7 @@ build() {
     -DFEATURE_cpp_winrt=ON \
     -DFEATURE_force_debug_info=ON \
     -DFEATURE_separate_debug_info=ON \
+    "${_extra_config[@]}" \
     -S ${_pkgfn} \
     -B build-${MSYSTEM}
 
@@ -204,9 +210,11 @@ package_qt6-base() {
            "${MINGW_PACKAGE_PREFIX}-vulkan-headers"
            "${MINGW_PACKAGE_PREFIX}-zlib"
            "${MINGW_PACKAGE_PREFIX}-zstd")
+  if [[ ${MSYSTEM} != MINGW64 ]]; then
   optdepends=("${MINGW_PACKAGE_PREFIX}-libmariadbclient: MySQL/MariaDB driver"
               "${MINGW_PACKAGE_PREFIX}-postgresql: PostgreSQL driver"
               "${MINGW_PACKAGE_PREFIX}-firebird: Firebird/iBase driver")
+  fi
   groups=("${MINGW_PACKAGE_PREFIX}-qt6")
 
   DESTDIR="${pkgdir}" ${MINGW_PREFIX}/bin/cmake --install build-${MSYSTEM}
