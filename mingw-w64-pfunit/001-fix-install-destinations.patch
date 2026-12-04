@@ -1,6 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -210,15 +210,15 @@
+@@ -212,15 +212,15 @@
  install(FILES
    "${PROJECT_BINARY_DIR}/PFUNITConfig.cmake"
    "${PROJECT_BINARY_DIR}/PFUNITConfig-version.cmake"
@@ -19,7 +19,7 @@
    )
  export(EXPORT PFUNIT
    FILE "${CMAKE_CURRENT_BINARY_DIR}/PFUNITTargets.cmake"
-@@ -260,9 +260,3 @@
+@@ -262,9 +262,3 @@
    file(WRITE ${PROJECT_BINARY_DIR}/.gitignore "*")
  endif()
  
@@ -166,15 +166,6 @@
    )
    set_target_properties(${funit_target}
      PROPERTIES Fortran_MODULE_DIRECTORY ${FUNIT_MODULE_BUILD_DIR})
-@@ -70,7 +70,7 @@
- list(APPEND funit_target_objects "$<TARGET_OBJECTS:funit-main>")
- 
- # Create exported funit libraries
--add_library (funit)
-+add_library (funit STATIC)
- add_library (PFUNIT::funit ALIAS funit)
- set(funit_targets funit)
- 
 @@ -91,8 +91,11 @@
    # Simple dependency to ensure build order
    add_dependencies(${funit_target} funit-main ${funit_deps})
