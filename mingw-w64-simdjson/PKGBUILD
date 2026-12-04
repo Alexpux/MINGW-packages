@@ -3,7 +3,7 @@
 _realname=simdjson
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
-pkgver=5.3.0
+pkgver=5.4.0
 pkgrel=1
 pkgdesc="A C++ library to see how fast we can parse JSON with complete validation (mingw-w64)"
 arch=('any')
@@ -26,7 +26,7 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-ninja"
 )
 source=("https://github.com/simdjson/simdjson/archive/v${pkgver}/${_realname}-${pkgver}.tar.gz")
-sha512sums=('3589ed116a3f69a3cca2943c4cdbff2f5442b28e8c86f3a61d0a01a0a4d1cf064f1cb1486a054e7608928b3d881cae1b558b70656db77af7be20227f5fc9cf03')
+sha512sums=('e882d5ccef2625d239fe00a08806fe5510d9e897a0383eab9a15ed0beb4895530370ca6653ffe6ceee54cceadbf4473c44afa5b8491dbcc9608bca00d17e913e')
 
 build() {
   declare -a _cmake_opts=(
