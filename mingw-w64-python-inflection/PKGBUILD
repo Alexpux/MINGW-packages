@@ -3,7 +3,7 @@
 _realname=inflection
 pkgbase="mingw-w64-python-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-python-${_realname}"
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='A port of Ruby on Rails inflector to Python (mingw-w64)'
 arch=('any')
@@ -21,7 +21,7 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-setuptools"
 )
 source=("https://pypi.org/packages/source/${_realname::1}/${_realname}/${_realname}-${pkgver}.tar.gz")
-sha256sums=('20ce4044e39b0d12a53ad63a1056a8e1faa9813b50c33a4109949e4510093559')
+sha256sums=('8ae5f93bb0fc7c52afad1988f3730b3d8c56cde9dbc16effcd9b874310e3fdd3')
 
 build() {
   cp -r "${_realname}-${pkgver}" "python-build-${MSYSTEM}" && cd "python-build-${MSYSTEM}"
