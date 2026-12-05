@@ -31,7 +31,7 @@ pkgname=(
 )
 _pkgver=23.1.6
 pkgver=${_pkgver/-/}
-pkgrel=3
+pkgrel=4
 pkgdesc="C language family frontend for LLVM (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -289,7 +289,7 @@ package_clang() {
   if (( _clangprefix )); then
     depends+=(
       "${MINGW_PACKAGE_PREFIX}-compiler-rt=${pkgver}"
-      "${MINGW_PACKAGE_PREFIX}-libc++=${pkgver}"
+      "${MINGW_PACKAGE_PREFIX}-libc++" # NOTE: don't depend on specific pkgver
       "${MINGW_PACKAGE_PREFIX}-lld=${pkgver}"
       "${MINGW_PACKAGE_PREFIX}-llvm-tools=${pkgver}"
       "${MINGW_PACKAGE_PREFIX}-crt"
