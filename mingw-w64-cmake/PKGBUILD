@@ -6,7 +6,7 @@ pkgbase="mingw-w64-${_realname}"
 pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}"
   $(
-    [[ ${CARCH} == i686 ]] || echo \
+    [[ ${MSYSTEM} == MINGW* ]] || echo \
       "${MINGW_PACKAGE_PREFIX}-ccmake" \
       "${MINGW_PACKAGE_PREFIX}-${_realname}-cmcldeps" \
       "${MINGW_PACKAGE_PREFIX}-${_realname}-gui" \
@@ -24,7 +24,7 @@ url="https://www.cmake.org/"
 msys2_repository_url="https://gitlab.kitware.com/cmake/cmake"
 msys2_references=(
   'archlinux: cmake'
-  "cpe: cpe:2.3:a:cmake_project:cmake"
+  'cpe: cpe:2.3:a:cmake_project:cmake'
 )
 msys2_ignore_vulnerabilities=(
   'CVE-2016-10642' # Only the npm package is affected
@@ -54,7 +54,7 @@ makedepends=(
       "${MINGW_PACKAGE_PREFIX}-emacs"
   )
   $(
-    [[ ${CARCH} == i686 ]] || echo \
+    [[ ${MSYSTEM} == MINGW* ]] || echo \
       "${MINGW_PACKAGE_PREFIX}-ncurses" \
       "${MINGW_PACKAGE_PREFIX}-python" \
       "${MINGW_PACKAGE_PREFIX}-python-sphinx" \
@@ -108,7 +108,7 @@ build() {
     _extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
   fi
 
-  if [[ ${CARCH} != i686 ]]; then
+  if [[ ${MSYSTEM} != MINGW* ]]; then
     export PATH="${MINGW_PREFIX}/share/qt6/bin:$PATH"
     _extra_config+=(
       "-DSPHINX_HTML=ON"
