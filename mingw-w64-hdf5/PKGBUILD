@@ -5,7 +5,7 @@ _realname=hdf5
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=2.3.0
-pkgrel=1
+pkgrel=2
 pkgdesc="General purpose library and file format for storing scientific data (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -49,7 +49,7 @@ sha256sums=('cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0'
             '232c8e47fb829c24942a1c51acb9a0731fd9eacc6eb7fc8fcfb099c9b57b85e4'
             '50c924798d79e1f57e3658c6cc05461a95bac44523bdf3b78ce6df681356cb6b'
             '4a86fffbc942318df4f155ab2487baf425d096d46f5ba524b416a9ffce283909'
-            '03c0d9b2186da795e6b5acc4a9034759e9f00f4ea75a51383cd3949faab5ff35')
+            '6410d1508a0b4835eebef34aefab2fb30c15f254f4594d7c351918ed99812745')
 
 # Helper macros to help make tasks easier #
 apply_patch_with_msg() {
