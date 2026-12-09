@@ -10,7 +10,7 @@ _realname=glib2
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=2.90.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Common C routines used by GTK+ 3 and other libs (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -27,8 +27,6 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-gettext-runtime"
   "${MINGW_PACKAGE_PREFIX}-libffi"
   "${MINGW_PACKAGE_PREFIX}-pcre2"
-  "${MINGW_PACKAGE_PREFIX}-python"
-  "${MINGW_PACKAGE_PREFIX}-python-packaging"
   "${MINGW_PACKAGE_PREFIX}-zlib"
 )
 makedepends=(
@@ -37,12 +35,17 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-gettext-tools"
   $([[ "$_enable_gir" == "yes" ]] && echo "${MINGW_PACKAGE_PREFIX}-gobject-introspection")
   "${MINGW_PACKAGE_PREFIX}-pkgconf"
+  "${MINGW_PACKAGE_PREFIX}-python"
+  "${MINGW_PACKAGE_PREFIX}-python-packaging"
   "${MINGW_PACKAGE_PREFIX}-python-setuptools"
   "${MINGW_PACKAGE_PREFIX}-python-docutils"
 )
+optdepends=(
+  "${MINGW_PACKAGE_PREFIX}-python: For Python Scripts/Tools"
+  "${MINGW_PACKAGE_PREFIX}-python-packaging"
+)
 source=(
   "https://download.gnome.org/sources/glib/${pkgver%.*}/glib-${pkgver}.tar.xz"
-  https://gitlab.gnome.org/GNOME/glib/-/commit/7e69f88480a4bf8d9653efd0310c4c25390a0c8b.patch
   0002-disable_glib_compile_schemas_warning.patch
   0004-disable-explicit-ms-bitfields.patch
   glib-compile-schemas.hook.in
@@ -51,7 +54,6 @@ source=(
 )
 noextract=("glib-${pkgver}.tar.xz")
 sha256sums=('edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd'
-            '4902e5748c6954ed38f690f27954db96709e705ff83bbdb4ebf7392a21f65824'
             '396c25cfd740ffbb72209133c7b9453173167577265a4bb14502678de8d5a8f9'
             '48e94a9e61f8db9a2dc66556f12c725efe5e247a9ddc5b491f8cb8310a387293'
             '0c3d54636407e0e13429b73959cace626253cd772e1d4870de0fb92b0b99545a'
@@ -70,15 +72,11 @@ prepare() {
   cd "${srcdir}/glib-${pkgver}"
 
   apply_patch_with_msg \
-    7e69f88480a4bf8d9653efd0310c4c25390a0c8b.patch \
     0002-disable_glib_compile_schemas_warning.patch \
     0004-disable-explicit-ms-bitfields.patch
 }
 
 build() {
-  msg "Build static version"
-  mkdir "${srcdir}"/build-${MSYSTEM}-static && cd "${srcdir}"/build-${MSYSTEM}-static
-
   declare -a extra_config
   if check_option "debug" "n"; then
     extra_config+=("--buildtype=release")
@@ -86,6 +84,7 @@ build() {
     extra_config+=("--buildtype=debug")
   fi
 
+  msg "Build static version"
   MSYS2_ARG_CONV_EXCL="--prefix=" \
     meson setup \
     -Dlibelf=disabled \
@@ -99,13 +98,12 @@ build() {
     -Dsystemtap=disabled \
     -Dsysprof=disabled \
     -Dglib_debug=disabled \
-    "../glib-${pkgver}"
+    "glib-${pkgver}" \
+    build-${MSYSTEM}-static
 
-  meson compile
+  meson compile -C build-${MSYSTEM}-static
 
   msg "Build shared version"
-  mkdir "${srcdir}"/build-${MSYSTEM}-shared && cd "${srcdir}"/build-${MSYSTEM}-shared
-
   MSYS2_ARG_CONV_EXCL="--prefix=" \
     meson setup \
     -Dlibelf=disabled \
@@ -119,17 +117,15 @@ build() {
     -Dsysprof=disabled \
     -Dglib_debug=disabled \
     $([[ "$_enable_gir" == "yes" ]] || echo "-Dintrospection=disabled") \
-    "../glib-${pkgver}"
+    "glib-${pkgver}" \
+    build-${MSYSTEM}-shared
 
-  meson compile
+  meson compile -C build-${MSYSTEM}-shared
 }
 
 package() {
-  cd "${srcdir}/build-${MSYSTEM}-static"
-  DESTDIR="${pkgdir}" meson install
-
-  cd "${srcdir}/build-${MSYSTEM}-shared"
-  DESTDIR="${pkgdir}" meson install
+  DESTDIR="${pkgdir}" meson install -C build-${MSYSTEM}-static
+  DESTDIR="${pkgdir}" meson install -C build-${MSYSTEM}-shared
 
   for hook in glib-compile-schemas gio-querymodules; do
     local hook_path="${srcdir}/${MINGW_PACKAGE_PREFIX}-${hook}.hook"
@@ -139,7 +135,8 @@ package() {
     install -Dt "$pkgdir/usr/share/libalpm/hooks" -m644 "${hook_path}"
   done
 
-  install -Dm644 "${srcdir}/glib-${pkgver}/LICENSES/LGPL-2.1-or-later.txt" "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/COPYING"
+  install -Dm644 "${srcdir}"/glib-${pkgver}/LICENSES/LGPL-2.1-or-later.txt \
+    "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/COPYING
 
   for name in glib-mkenums glib-genmarshal gdbus-codegen gtester-report; do
     ${MINGW_PREFIX}/bin/python3 \
