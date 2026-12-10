@@ -4,7 +4,7 @@ _realname=zathura
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=2026.10.23
-pkgrel=1
+pkgrel=2
 pkgdesc="Document viewer. (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -12,13 +12,13 @@ url="https://pwmt.org/projects/zathura"
 msys2_repository_url="https://github.com/pwmt/zathura"
 license=('spdx:Zlib')
 depends=("${MINGW_PACKAGE_PREFIX}-cairo"
-         "${MINGW_PACKAGE_PREFIX}-file"
          "${MINGW_PACKAGE_PREFIX}-gettext-runtime"
          "${MINGW_PACKAGE_PREFIX}-girara"
          "${MINGW_PACKAGE_PREFIX}-glib2"
          "${MINGW_PACKAGE_PREFIX}-graphene"
          "${MINGW_PACKAGE_PREFIX}-gtk4"
          "${MINGW_PACKAGE_PREFIX}-json-glib"
+         "${MINGW_PACKAGE_PREFIX}-libmagic"
          "${MINGW_PACKAGE_PREFIX}-libsynctex"
          "${MINGW_PACKAGE_PREFIX}-pango"
          "${MINGW_PACKAGE_PREFIX}-sqlite"
