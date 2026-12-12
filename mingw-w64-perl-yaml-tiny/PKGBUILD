@@ -4,7 +4,7 @@ _perlname=YAML-Tiny
 _realname="${_perlname,,}"
 pkgbase=mingw-w64-perl-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-perl-${_realname}")
-pkgver=1.77
+pkgver=1.78
 pkgrel=1
 pkgdesc="Read/Write YAML files with as little code as possible. (mingw-w64)"
 arch=('any')
@@ -20,7 +20,7 @@ license=('spdx:Artistic-1.0-Perl OR GPL-1.0-or-later')
 depends=("${MINGW_PACKAGE_PREFIX}-perl")
 makedepends=("${MINGW_PACKAGE_PREFIX}-make")
 source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/${_perlname}-${pkgver}.tar.gz")
-sha256sums=('be2be7de3eacc14a384958ea43a23366985447a5a47c5b4294c452771df1f7a3')
+sha256sums=('b6675c2a8a07bc0e82e3b2626ceb17b55e1329f29802de7a5149dd26ab189eee')
 
 build() {
   cp -r ${_perlname}-${pkgver} build-${MSYSTEM} && cd build-${MSYSTEM}
