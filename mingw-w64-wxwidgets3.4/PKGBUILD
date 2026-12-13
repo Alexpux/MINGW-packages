@@ -1,7 +1,7 @@
 # Contributor: Mehdi Chinoune <mehdi.chinoune@hotmail.com>
 
 _realname=wxWidgets
-_wx_basever=3.3
+_wx_basever=3.4
 # Example _wx_buildver value is "-rc"
 _wx_buildver=
 
@@ -15,7 +15,7 @@ pkgname=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common"
          "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-gtk3"
          "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-qt-libs"
          "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-qt")
-pkgver=${_wx_basever}.4
+pkgver=${_wx_basever}.0
 pkgrel=1
 pkgdesc="A C++ library that lets developers create applications for Windows, Linux and UNIX (mingw-w64)"
 arch=('any')
@@ -50,7 +50,7 @@ source=(
   https://github.com/wxWidgets/wxWidgets/releases/download/v${pkgver}${_wx_buildver}/${_realname}-${pkgver}${_wx_buildver}.tar.bz2
   001-wxWidgets-3.0.2-relocate-prefix-in-bin-wx-config.patch
 )
-sha256sums=('815c16cafa4fcbfcf25c5c0a3418309c62257b8a3b6f91d85a1367a134f98c98'
+sha256sums=('e23668b201f7be4379db70006e307414657a1739300c3720f5915947533031f9'
             '5160ce46b7dc0958691ea2c5d6da50179152d580e80bc0aab63751cef192f285')
 
 apply_patch_with_msg() {
@@ -102,7 +102,7 @@ build() {
   _common_config+=(
     -G"Ninja"
     -DCMAKE_INSTALL_PREFIX=${MINGW_PREFIX}
-    -DCMAKE_CXX_STANDARD=17
+    -DCMAKE_CXX_STANDARD=20
     -DwxBUILD_INSTALL_PLATFORM_SUBDIR=OFF
     -DwxBUILD_INSTALL=ON
     -DwxBUILD_WIN32_MSVC_NAMING=OFF
@@ -116,6 +116,7 @@ build() {
     -DwxUSE_WEBREQUEST_WINHTTP=ON
     -DwxUSE_STACKWALKER=ON
     -DwxUSE_DBGHELP=ON
+    -DwxUSE_UNICODE_UTF8=ON
     -DwxBUILD_INSTALL_USE_SYMLINK=OFF
   )
 
@@ -173,7 +174,7 @@ build() {
   done
 }
 
-package_wxwidgets3.3-common() {
+package_wxwidgets3.4-common() {
   pkgdesc="Static libraries and headers for wxWidgets ${_wx_basever} (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common-libs"
            "${MINGW_PACKAGE_PREFIX}-cc-libs")
@@ -210,7 +211,7 @@ package_wxwidgets3.3-common() {
   cp -a "${srcdir}"/install-msw-${MSYSTEM}-shared${MINGW_PREFIX}/lib/*.a  "${pkgdir}"${MINGW_PREFIX}/lib/
 }
 
-package_wxwidgets3.3-msw-cb_headers() {
+package_wxwidgets3.4-msw-cb_headers() {
   pkgdesc="private wxWidgets ${_wx_basever} MSW headers needed by Code::Blocks (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common")
   provides=("${MINGW_PACKAGE_PREFIX}-wxwidgets-msw-cb_headers")
@@ -223,7 +224,7 @@ package_wxwidgets3.3-msw-cb_headers() {
   cp "${srcdir}"/${_realname}-${pkgver}${_wx_buildver}/include/wx/msw/private/keyboard.h ./
 }
 
-package_wxwidgets3.3-common-libs() {
+package_wxwidgets3.4-common-libs() {
   pkgdesc="wxBase shared libraries for wxwidgets ${_wx_basever} (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-curl"
            "${MINGW_PACKAGE_PREFIX}-expat"
@@ -247,7 +248,7 @@ package_wxwidgets3.3-common-libs() {
   install -Dm644 xserver.txt  "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}${_wx_basever}/xserver.txt"
 }
 
-package_wxwidgets3.3-msw-libs() {
+package_wxwidgets3.4-msw-libs() {
   pkgdesc="wxMSW shared libraries for wxwidgets ${_wx_basever} (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-cc-libs"
            "${MINGW_PACKAGE_PREFIX}-libjpeg-turbo"
@@ -262,7 +263,7 @@ package_wxwidgets3.3-msw-libs() {
   rm    "$pkgdir"${MINGW_PREFIX}/bin/wxbase*.dll  # in base libs package
 }
 
-package_wxwidgets3.3-msw() {
+package_wxwidgets3.4-msw() {
   pkgdesc="A C++ library that lets developers create applications for Windows, Linux and UNIX (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-msw-libs"
            "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common")
@@ -340,7 +341,7 @@ package_wxwidgets3.3-msw() {
   cp -a "${pkgdir}"${MINGW_PREFIX}/bin/wx-config{,-${_wx_basever}}
 }
 
-package_wxwidgets3.3-gtk3-libs() {
+package_wxwidgets3.4-gtk3-libs() {
   pkgdesc="GTK+3 implementated shared libraries for wxwidgets ${_wx_basever} (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-cairo"
            "${MINGW_PACKAGE_PREFIX}-cc-libs"
@@ -363,7 +364,7 @@ package_wxwidgets3.3-gtk3-libs() {
   rm    "$pkgdir"${MINGW_PREFIX}/bin/wxbase*.dll  # in base libs package
 }
 
-package_wxwidgets3.3-gtk3() {
+package_wxwidgets3.4-gtk3() {
   pkgdesc="GTK+3 implementation of wxWidgets ${_wx_basever} C++ GUI API (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-gtk3-libs"
            "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common")
@@ -394,7 +395,7 @@ package_wxwidgets3.3-gtk3() {
   cp -a "${pkgdir}"${MINGW_PREFIX}/bin/wx-config-gtk3{,-${_wx_basever}}
 }
 
-package_wxwidgets3.3-qt-libs() {
+package_wxwidgets3.4-qt-libs() {
   pkgdesc="Qt implementated shared libraries for wxwidgets ${_wx_basever} (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-cc-libs"
            "${MINGW_PACKAGE_PREFIX}-qt6-base"
@@ -410,7 +411,7 @@ package_wxwidgets3.3-qt-libs() {
   rm    "$pkgdir"${MINGW_PREFIX}/bin/wxbase*.dll  # in base libs package
 }
 
-package_wxwidgets3.3-qt() {
+package_wxwidgets3.4-qt() {
   pkgdesc="Qt implementation of wxWidgets ${_wx_basever} C++ GUI API (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-qt-libs"
            "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-common")
