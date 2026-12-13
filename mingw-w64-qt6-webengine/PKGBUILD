@@ -5,7 +5,7 @@ pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}"
          "${MINGW_PACKAGE_PREFIX}-${_realname}-debug")
 pkgver=6.140.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Provides support for web applications using the Chromium browser project'
 arch=(any)
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -127,7 +127,8 @@ source=(https://download.qt.io/official_releases/qtwebengine/${pkgver%.*}/${pkgv
         mingw_compat_mf.h
         mingw_compat_net.h
         mingw_compat_win.h
-        mingw_compat_winrt.h)
+        mingw_compat_winrt.h
+        0401-fix-build-with-icu-79.patch::https://raw.githubusercontent.com/Homebrew/homebrew-core/ec383f7a/Patches/node/icu4c-79.patch)
 sha256sums=('82352854a1d01dfe6abeefaf023554e4722c1d7df48ba3ce0078f6c0a9c7e1a3'
             '2802dc2524da0f06521a5e4d09f10cf9087ec3379d1fc9cb581a87230ead7b13'
             'e0ef372064d19b3f12cdc492c97780d9d6f8815ff99ec70d078cc70dc1e4076b'
@@ -190,7 +191,8 @@ sha256sums=('82352854a1d01dfe6abeefaf023554e4722c1d7df48ba3ce0078f6c0a9c7e1a3'
             '7c4bc51baaf95e26c523d149c9002a443d437b7c62e3b5aaee0b201327ad3af8'
             '7786cabe6f0e3d35b3ca3566dc1c985f6b304ae0b39dfe93b205977c505cff1a'
             '0857f5cac3b1f936b29957fbc6410aab3cca4a338f4b3fe6123bdb290d9cd764'
-            '64544504f85906c32cf1d09ceaf14e30b4b4aa4bd5d27bddc0a9dbd1367ba4cb')
+            '64544504f85906c32cf1d09ceaf14e30b4b4aa4bd5d27bddc0a9dbd1367ba4cb'
+            '7e6c50808fe8b9406fd2464b66814a9bf2c8d892268374ac9bcb7ec8039a65e9')
 
 apply_patch_with_msg() {
   for _patch in "$@"
@@ -290,6 +292,10 @@ prepare() {
 
   apply_patch_with_msg \
     0037-chromium-jumbo-gcc-exclusions.patch
+
+  cd src/3rdparty/chromium/v8
+  apply_patch_with_msg \
+    0401-fix-build-with-icu-79.patch
 
   rm -rf ../../${_pkgfn}.tar.xz
 

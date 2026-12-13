@@ -11,7 +11,7 @@ pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}-docs"
 )
 pkgver=15.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="OpenType text shaping engine (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')

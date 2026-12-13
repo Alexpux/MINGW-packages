@@ -4,7 +4,7 @@ _realname=libqalculate
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=5.13.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Multi-purpose desktop calculator (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -53,5 +53,6 @@ build() {
 package() {
   cd "${srcdir}/build-${MSYSTEM}"
   make install DESTDIR="${pkgdir}"
-  install -Dm644 "${srcdir}/${_realname}-${pkgver}/COPYING" "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/COPYING"
+  install -Dm644 "${srcdir}"/${_realname}-${pkgver}/COPYING \
+    "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/COPYING
 }

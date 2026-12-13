@@ -12,7 +12,7 @@ pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}-docs"
 )
 pkgver=26.15.0
-pkgrel=2
+pkgrel=3
 pkgdesc="An open-source, cross-platform JavaScript runtime environment (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')

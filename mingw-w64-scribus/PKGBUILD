@@ -2,7 +2,7 @@ _realname=scribus
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=1.6.6
-pkgrel=8
+pkgrel=9
 pkgdesc="Desktop publishing software (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -22,6 +22,7 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-graphicsmagick"
   "${MINGW_PACKAGE_PREFIX}-harfbuzz-icu"
   "${MINGW_PACKAGE_PREFIX}-hunspell"
+  "${MINGW_PACKAGE_PREFIX}-icu"
   "${MINGW_PACKAGE_PREFIX}-lcms2"
   "${MINGW_PACKAGE_PREFIX}-libcdr"
   "${MINGW_PACKAGE_PREFIX}-libfreehand"

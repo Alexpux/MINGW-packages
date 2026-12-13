@@ -6,7 +6,7 @@ pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 #         https://github.com/postgrespro/pg_probackup/issues/661
 pkgbase=mingw-w64-${_realname}
 pkgver=19.0
-pkgrel=1
+pkgrel=2
 _backupver=2.5.15
 _back_commit='911553be3d5b60e17c7ead9d099aa4e4cb655e25'
 arch=('any')

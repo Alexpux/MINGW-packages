@@ -4,7 +4,7 @@ _realname=aegisub
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=3.5.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Cross-platform advanced subtitle editor (mingw-w64)'
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -118,5 +118,6 @@ package() {
 
   install -Dm644 "build-${MSYSTEM}"/subprojects/csri/libcsri.dll "${pkgdir}${MINGW_PREFIX}"/bin
 
-  install -Dm644 "Aegisub-${pkgver}/LICENCE" "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/LICENCE"
+  install -Dm644 Aegisub-${pkgver}/LICENCE \
+    "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/LICENCE
 }
