@@ -7,7 +7,7 @@ pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}-gui"
 )
 pkgver=104.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Set of tools to create, edit and inspect Matroska files (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
