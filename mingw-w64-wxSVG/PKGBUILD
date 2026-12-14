@@ -1,11 +1,11 @@
 # Maintainer: Jordan Irwin <antumdeluge@gmail.com>
 
 _realname=wxsvg
-_wx_basever=3.2
+_wx_basever=3.4
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}-wx${_wx_basever}"
 pkgbase="mingw-w64-${_realname}"
 pkgver=1.5.25
-pkgrel=6
+pkgrel=7
 pkgdesc="A C++ library to create, manipulate and render SVG files (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -25,8 +25,6 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-wxwidgets${_wx_basever}-msw"
 )
 provides=("${MINGW_PACKAGE_PREFIX}-${_realname}")
-conflicts=("${MINGW_PACKAGE_PREFIX}-${_realname}")
-replaces=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 source=(
   "https://downloads.sourceforge.net/project/wxsvg/wxsvg/${pkgver}/wxsvg-${pkgver}.tar.bz2"
   '001-Add-include-of-cstdint.patch'
@@ -75,5 +73,6 @@ package() {
   make install DESTDIR="${pkgdir}"
 
   # license
-  install -Dm644 "${srcdir}/${extractdir}/COPYING" "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/COPYING"
+  install -Dm644 "${srcdir}"/${extractdir}/COPYING \
+    "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/COPYING
 }
