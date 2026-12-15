@@ -1,11 +1,12 @@
 # Maintainer: Jordan Irwin <antumdeluge@gmail.com>
 
-_realname=wxsvg
 _wx_basever=3.4
+
+_realname=wxsvg
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}-wx${_wx_basever}"
 pkgbase="mingw-w64-${_realname}"
 pkgver=1.5.25
-pkgrel=7
+pkgrel=8
 pkgdesc="A C++ library to create, manipulate and render SVG files (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
