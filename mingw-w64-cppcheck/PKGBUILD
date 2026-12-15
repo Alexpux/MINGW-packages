@@ -4,7 +4,7 @@ _realname=cppcheck
 pkgbase="mingw-w64-${_realname}"
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=2.23.0
-pkgrel=1
+pkgrel=2
 pkgdesc="static analysis of C/C++ code (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -18,24 +18,23 @@ msys2_references=(
 license=('spdx:GPL-3.0-or-later')
 depends=(
   "${MINGW_PACKAGE_PREFIX}-cc-libs"
-  "${MINGW_PACKAGE_PREFIX}-pcre"
+  "${MINGW_PACKAGE_PREFIX}-pcre2"
 )
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
   "${MINGW_PACKAGE_PREFIX}-clang"
   "${MINGW_PACKAGE_PREFIX}-cmake"
+  "${MINGW_PACKAGE_PREFIX}-boost"
   "${MINGW_PACKAGE_PREFIX}-docbook-xsl"
   "${MINGW_PACKAGE_PREFIX}-ninja"
   "${MINGW_PACKAGE_PREFIX}-python"
   "${MINGW_PACKAGE_PREFIX}-qt6-base"
-  "${MINGW_PACKAGE_PREFIX}-qt6-charts"
   "${MINGW_PACKAGE_PREFIX}-qt6-declarative"
   "${MINGW_PACKAGE_PREFIX}-qt6-tools"
   "${MINGW_PACKAGE_PREFIX}-tinyxml2"
 )
 optdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-pygments: cppcheck-htmlreport"
-  "${MINGW_PACKAGE_PREFIX}-qt6-charts: cppcheck-gui"
   "${MINGW_PACKAGE_PREFIX}-qt6-tools: cppcheck-gui"
 )
 source=(
@@ -62,8 +61,6 @@ prepare() {
 }
 
 build() {
-  mkdir -p "${srcdir}"/build-${MSYSTEM} && cd "${srcdir}"/build-${MSYSTEM}
-
   declare -a _extra_config
   if check_option "debug" "y"; then
     _extra_config+=(-DCMAKE_BUILD_TYPE=Debug)
@@ -80,13 +77,13 @@ build() {
     -DFILESDIR=${MINGW_PREFIX}/share/cppcheck \
     -DHAVE_RULES=ON \
     -DBUILD_GUI=ON \
-    -DWITH_QCHART=ON \
     -DUSE_BUNDLED_TINYXML2=OFF \
     "${_extra_config[@]}" \
     -DPython_EXECUTABLE=${MINGW_PREFIX}/bin/python \
-    ../${_realname}-${pkgver}
+    -S ${_realname}-${pkgver} \
+    -B build-${MSYSTEM}
 
-  ${MINGW_PREFIX}/bin/cmake --build .
+  ${MINGW_PREFIX}/bin/cmake --build build-${MSYSTEM}
 
   # man
   cd "${srcdir}"/${_realname}-${pkgver}
@@ -98,18 +95,18 @@ build() {
 }
 
 check() {
-  cd "${srcdir}"/build-${MSYSTEM}
-  ${MINGW_PREFIX}/bin/cmake -DBUILD_TESTS=ON ../${_realname}-${pkgver}
-  ${MINGW_PREFIX}/bin/cmake --build .
-  cd bin && ./testrunner -g -q
+  ${MINGW_PREFIX}/bin/cmake -DBUILD_TESTS=ON -S ${_realname}-${pkgver} -B build-${MSYSTEM}
+  ${MINGW_PREFIX}/bin/cmake --build build-${MSYSTEM}
+  cd build-${MSYSTEM}/bin && ./testrunner -g -q
 }
 
 package() {
-  cd "${srcdir}"/build-${MSYSTEM}
-  DESTDIR="${pkgdir}" ${MINGW_PREFIX}/bin/cmake --install .
+  DESTDIR="${pkgdir}" ${MINGW_PREFIX}/bin/cmake --install build-${MSYSTEM}
+
   # Fix location of language files
   install -d "${pkgdir}"${MINGW_PREFIX}/share/${_realname}/lang
   mv "${pkgdir}"${MINGW_PREFIX}/bin/cppcheck_*.qm "${pkgdir}"${MINGW_PREFIX}/share/${_realname}/lang/
+
   # Remove freedesktop (Linux) files
   rm -r "${pkgdir}"${MINGW_PREFIX}/share/applications
   rm -r "${pkgdir}"${MINGW_PREFIX}/share/icons
