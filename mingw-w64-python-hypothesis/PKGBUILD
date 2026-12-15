@@ -3,7 +3,7 @@
 _realname='hypothesis'
 pkgbase="mingw-w64-python-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-python-${_realname}"
-pkgver=6.174.1
+pkgver=6.175.0
 pkgrel=1
 pkgdesc='Advanced Quickcheck style testing library for Python (mingw-w64)'
 arch=('any')
@@ -48,7 +48,7 @@ options=('!strip')
 source=(
   "https://pypi.org/packages/source/${_realname::1}/${_realname}/${_realname}-${pkgver}.tar.gz"
 )
-sha256sums=('f673b65639d5edf49e14025580e3d0c47217ffdbbb69c9edb2ffce6633572864')
+sha256sums=('a3fa1990720858304f4149637d360266890b9b92e8ae2c3412f2e1b28ff54ead')
 
 prepare() {
   cp -r "${_realname}-${pkgver}" "build-${MSYSTEM}"
