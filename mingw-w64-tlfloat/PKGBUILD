@@ -43,7 +43,7 @@ check() {
   cmake -DBUILD_TESTS=ON -S "${_realname}-${pkgver}" -B "build-${MSYSTEM}"
   cmake --build "build-${MSYSTEM}"
   PATH="${srcdir}"/build-${MSYSTEM}/lib:${PATH} \
-  ctest --test-dir "build-${MSYSTEM}" --output-on-failure ${MAKEFLAGS}
+  ctest --test-dir "build-${MSYSTEM}" --output-on-failure --parallel $(nproc)
 }
 
 package() {

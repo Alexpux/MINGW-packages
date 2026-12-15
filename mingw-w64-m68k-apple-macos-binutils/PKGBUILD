@@ -34,7 +34,7 @@ build() {
     --target=m68k-apple-macos \
     --disable-doc
 
-  make ${MAKEFLAGS}
+  make
 }
 
 package() {
