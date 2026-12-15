@@ -7,7 +7,7 @@ _realname=wxPython
 _pyname=wxpython
 pkgbase=mingw-w64-${_realname}
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
-pkgver=4.3.2
+pkgver=4.4.0
 pkgrel=1
 pkgdesc="A wxWidgets GUI toolkit for Python (mingw-w64)"
 arch=('any')
@@ -34,14 +34,19 @@ makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
              # for waf
              "python"
              "python-setuptools")
-source=("https://pypi.org/packages/source/${_pyname::1}/${_pyname}/${_pyname}-${pkgver}.tar.gz")
-sha256sums=('5531baa9344488a15081a6b2eaeb67af047d12a814cf657c082360ccc37204fb')
+source=("https://pypi.org/packages/source/${_pyname::1}/${_pyname}/${_pyname}-${pkgver}.tar.gz"
+        "001-fix-build.patch")
+sha256sums=('0495b4b2cbcf575c3e623ad8953118521a8df7a4e277111055936a331b0a5983'
+            '250b46156eba1f0c4cfa92bce88d65fe9d7d8056d3531634f5ce897506ad6e49')
 
 prepare() {
   cd "${srcdir}/${_pyname}-${pkgver}"
   rm -f etg/{_,}webkit.py sip/gen/{_,}webkit.sip
 
   # wxPython possible bug fixes 1xx
+
+  # https://github.com/wxWidgets/Phoenix/issues/3056
+  patch -p1 -i "${srcdir}"/001-fix-build.patch
 
   # backport wxPython git changes 4xx
 
@@ -65,14 +70,12 @@ build() {
   export PYTHONDONTWRITEBYTECODE=1
   local _jobs=$(($(nproc)+1))
 
-  CXXFLAGS+=" -w"
-
   MSYS2_ARG_CONV_EXCL="--prefix=;--install-scripts=;--install-platlib=" \
   WAF="${MINGW_PREFIX}/bin/waf" \
   SIP="${MINGW_PREFIX}/bin/sip" \
   DOXYGEN="${MINGW_PREFIX}/bin/doxygen" \
   WX_CONFIG="${MINGW_PREFIX}/bin/wx-config-${_wx_basever}" \
-  ${MINGW_PREFIX}/bin/python -m build \
+  ${MINGW_PREFIX}/bin/python -m build_wxpy \
     --prefix="${MINGW_PREFIX}" \
     --python="${MINGW_PREFIX}/bin/python.exe" \
     ${_extra_config[@]} \
@@ -85,7 +88,7 @@ build() {
     --no_magic \
     --regenerate_sysconfig \
     --jobs=${_jobs} \
-    dox sip
+    dox etg sip
 
   # Use MSYS2 Python because, with mingw-w64 Python, waf has issues using
   # the wx-config* shell script.
