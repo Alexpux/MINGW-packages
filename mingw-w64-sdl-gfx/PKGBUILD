@@ -4,51 +4,66 @@ _realname=sdl-gfx
 _pkgname=SDL_gfx
 pkgbase=mingw-w64-${_realname}
 pkgname=${MINGW_PACKAGE_PREFIX}-${_realname}
-pkgver=2.0.27
-pkgrel=2
+pkgver=2.0.28
+pkgrel=1
 pkgdesc="SDL Graphic Primitives (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url='https://www.ferzkopp.net/wordpress/2016/01/02/sdl_gfx-sdl2_gfx/'
+msys2_repository_url='https://github.com/ferzkopp/SDL_gfx'
 license=('spdx:Zlib')
 conflicts=("${MINGW_PACKAGE_PREFIX}-SDL_gfx")
 provides=("${MINGW_PACKAGE_PREFIX}-SDL_gfx=${pkgver}-${pkgrel}")
 replaces=("${MINGW_PACKAGE_PREFIX}-SDL_gfx")
 depends=("${MINGW_PACKAGE_PREFIX}-sdl")
 makedepends=(
-  "${MINGW_PACKAGE_PREFIX}-autotools"
   "${MINGW_PACKAGE_PREFIX}-cc"
+  "${MINGW_PACKAGE_PREFIX}-cmake"
+  "${MINGW_PACKAGE_PREFIX}-ninja"
 )
-source=("https://www.ferzkopp.net/Software/SDL_gfx-2.0/${_pkgname}-${pkgver}.tar.gz")
-sha256sums=('dfb15ac5f8ce7a4952dc12d2aed9747518c5e6b335c0e31636d23f93c630f419')
+source=(
+  "${_pkgname}-${pkgver}.tar.gz::https://github.com/ferzkopp/SDL_gfx/archive/refs/tags/v${pkgver}.tar.gz"
+  "0001-mingw-dll-soversion.patch"
+)
+sha256sums=('7ed950ae0a5be3be1610bdecaba2fd71c8413927f10e4da267df6d75ea4b35c6'
+            'a04db95bc51ca38b13964441d4b9dbd12668fefc963dc6e9c48164aee4dd17ca')
 
 prepare() {
   cd "${_pkgname}-${pkgver}"
 
-  autoreconf -fiv
+  patch -Np1 -i "${srcdir}/0001-mingw-dll-soversion.patch"
 }
 
 build() {
-  mkdir -p "build-${MSYSTEM}" && cd "build-${MSYSTEM}"
-
-  declare -a _extra_config
-
-  if [[ $CARCH == "aarch64" ]]; then
-    _extra_config+=("--disable-mmx")
+  declare -a extra_config
+  if check_option "debug" "n"; then
+    extra_config+=("-DCMAKE_BUILD_TYPE=Release")
+  else
+    extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
   fi
 
-  ../${_pkgname}-${pkgver}/configure \
-    --prefix=${MINGW_PREFIX} \
-    "${_extra_config[@]}" \
-    --enable-shared \
-    --enable-static
+  MSYS2_ARG_CONV_EXCL="-DCMAKE_INSTALL_PREFIX=" \
+    cmake \
+    -Wno-author \
+    -GNinja \
+    -DCMAKE_INSTALL_PREFIX="${MINGW_PREFIX}" \
+    "${extra_config[@]}" \
+    -DCMAKE_DLL_NAME_WITH_SOVERSION=ON \
+    -DSDLGFX_SHARED=ON \
+    -DSDLGFX_STATIC=ON \
+    -DSDLGFX_DEMOS=OFF \
+    -DSDLGFX_TESTS=OFF \
+    -S "${_pkgname}-${pkgver}" \
+    -B "build-${MSYSTEM}"
 
-  make
+  cmake --build "build-${MSYSTEM}"
 }
 
 package() {
-  cd "build-${MSYSTEM}"
+  DESTDIR="${pkgdir}" cmake --install "build-${MSYSTEM}"
 
-  make DESTDIR="${pkgdir}" install
-  install -Dm644 "${srcdir}/${_pkgname}-${pkgver}/COPYING" -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/"
+  rm -rf "${pkgdir}${MINGW_PREFIX}/share/licenses/${_pkgname}"
+
+  install -Dm644 "${srcdir}/${_pkgname}-${pkgver}/LICENSE" \
+    -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/"
 }
