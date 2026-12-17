@@ -8,7 +8,7 @@ pkgver=1.10.2
 pkgrel=1
 pkgdesc="Poetry plugin to export the dependencies to various formats (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 msys2_references=(
   'purl: pkg:pypi/poetry-plugin-export'
 )
