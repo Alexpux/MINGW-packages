@@ -4,7 +4,7 @@ _realname=imath
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=3.2.3
-pkgrel=3
+pkgrel=4
 pkgdesc='A C++ and python library of 2D and 3D vector, matrix, and math operations for computer graphics (mingw-w64)'
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -15,11 +15,14 @@ depends=("${MINGW_PACKAGE_PREFIX}-cc-libs")
 makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
              "${MINGW_PACKAGE_PREFIX}-cmake"
              "${MINGW_PACKAGE_PREFIX}-ninja"
-             "${MINGW_PACKAGE_PREFIX}-boost"
-             "${MINGW_PACKAGE_PREFIX}-python"
-             "${MINGW_PACKAGE_PREFIX}-python-numpy")
+             $([[ ${MSYSTEM} == MINGW64 ]] || echo \
+               "${MINGW_PACKAGE_PREFIX}-boost" \
+               "${MINGW_PACKAGE_PREFIX}-python" \
+               "${MINGW_PACKAGE_PREFIX}-python-numpy"))
+if [[ ${MSYSTEM} != MINGW64 ]]; then
 optdepends=("${MINGW_PACKAGE_PREFIX}-python: python bindings"
             "${MINGW_PACKAGE_PREFIX}-boost: python bindings")
+fi
 source=("https://github.com/AcademySoftwareFoundation/Imath/releases/download/v${pkgver}/Imath-${pkgver}.tar.gz"
         0001-cmake-libs-name.patch)
 sha256sums=('72f498e7073890a2a1b870e453908a07c9725f9d1384527043a38578bfb4ef31'
@@ -38,6 +41,12 @@ build() {
     _extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
   fi
 
+  if [[ ${MSYSTEM} == MINGW64 ]]; then
+    _extra_config+=("-DPYTHON=OFF")
+  else
+    _extra_config+=("-DPYTHON=ON")
+  fi
+
   if [[ ${MINGW_PACKAGE_PREFIX} == *-clang-* ]]; then
     # https://github.com/AcademySoftwareFoundation/Imath/issues/312
     CFLAGS="-DPLATFORM_VISIBILITY_AVAILABLE -fvisibility=hidden -fvisibility-inlines-hidden"
@@ -51,7 +60,6 @@ build() {
       -DCMAKE_INSTALL_PREFIX=${MINGW_PREFIX} \
       -DBUILD_SHARED_LIBS=ON \
       -DBUILD_TESTING=OFF \
-      -DPYTHON=ON \
       -DPYBIND11=OFF \
       -DPython_FIND_REGISTRY=NEVER \
       -DPython3_EXECUTABLE=${MINGW_PREFIX}/bin/python.exe \
@@ -71,7 +79,9 @@ package() {
       -exec sed -i -e "s|${PREFIX_WIN}|\$\{_IMPORT_PREFIX\}|g" {} \;
 
   # Fix pkgconfig files
+  if [[ ${MSYSTEM} != MINGW64 ]]; then
   sed -i -e "s|${PREFIX_WIN}|\$\{prefix\}|g" "${pkgdir}${MINGW_PREFIX}"/lib/pkgconfig/PyImath.pc
+  fi
 
   install -Dm644 "${srcdir}"/Imath-${pkgver}/LICENSE.md \
     "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/LICENSE.md

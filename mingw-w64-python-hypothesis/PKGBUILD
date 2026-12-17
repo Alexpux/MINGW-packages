@@ -4,7 +4,7 @@ _realname='hypothesis'
 pkgbase="mingw-w64-python-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-python-${_realname}"
 pkgver=6.176.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Advanced Quickcheck style testing library for Python (mingw-w64)'
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -26,6 +26,7 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-python-attrs"
   "${MINGW_PACKAGE_PREFIX}-python-sortedcontainers"
 )
+if [[ ${MSYSTEM} != MINGW64 ]]; then
 optdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-django: for django module"
   "${MINGW_PACKAGE_PREFIX}-python-faker: for fakefactory and django module"
@@ -33,6 +34,7 @@ optdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-pytest: for pytest module"
   "${MINGW_PACKAGE_PREFIX}-python-pytz: for datetime and django module"
 )
+fi
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-build"
   "${MINGW_PACKAGE_PREFIX}-python-installer"

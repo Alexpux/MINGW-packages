@@ -6,7 +6,7 @@ pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}"
          "${MINGW_PACKAGE_PREFIX}-${_realname}-libs")
 pkgver=1.93.0
 _pkgver=${pkgver}
-pkgrel=1
+pkgrel=2
 pkgdesc="Free peer-reviewed portable C++ source libraries"
 arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
@@ -31,8 +31,9 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
   "${MINGW_PACKAGE_PREFIX}-cmake"
   "${MINGW_PACKAGE_PREFIX}-ninja"
-  "${MINGW_PACKAGE_PREFIX}-python"
-  "${MINGW_PACKAGE_PREFIX}-python-numpy"
+  $([[ ${MSYSTEM} == MINGW64 ]] || echo \
+  "${MINGW_PACKAGE_PREFIX}-python" \
+  "${MINGW_PACKAGE_PREFIX}-python-numpy")
 )
 source=(${msys2_repository_url}/releases/download/boost-${_pkgver}/boost-${_pkgver}-cmake.tar.xz
         0002-No-Arch-in-library-name-tag.patch)
@@ -82,6 +83,12 @@ build() {
 
   cmake --build build-${MSYSTEM}-static
 
+  if [[ ${MSYSTEM} == MINGW64 ]]; then
+    _extra_config+=("-DBOOST_ENABLE_PYTHON=OFF")
+  else
+    _extra_config+=("-DBOOST_ENABLE_PYTHON=ON")
+  fi
+
   MSYS2_ARG_CONV_EXCL="-DCMAKE_INSTALL_PREFIX=" \
     cmake \
       -Wno-author \
@@ -91,7 +98,6 @@ build() {
       -DBUILD_SHARED_LIBS="ON" \
       -DBOOST_INSTALL_LAYOUT=tagged \
       -DBOOST_STACKTRACE_ENABLE_FROM_EXCEPTION=OFF \
-      -DBOOST_ENABLE_PYTHON=ON \
       -DPython_EXECUTABLE=${MINGW_PREFIX}/bin/python \
       -DBUILD_TESTING=OFF \
       -S ${_realname}-${_pkgver} \
@@ -103,10 +109,12 @@ build() {
 package_boost() {
   pkgdesc+=" (mingw-w64)"
   depends=("${MINGW_PACKAGE_PREFIX}-boost-libs")
+  if [[ ${MSYSTEM} != MINGW64 ]]; then
   optdepends=(
     "${MINGW_PACKAGE_PREFIX}-python: For Boost.Python"
     "${MINGW_PACKAGE_PREFIX}-python-numpy: For Boost.Python (NumPy)"
   )
+  fi
 
   DESTDIR="${pkgdir}" cmake --install build-${MSYSTEM}-static
   DESTDIR="${pkgdir}" cmake --install build-${MSYSTEM}
