@@ -4,7 +4,7 @@ _realname=telegram-desktop
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=7.5.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Official Telegram Desktop client (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -61,7 +61,7 @@ makedepends=("${MINGW_PACKAGE_PREFIX}-boost"
              "${MINGW_PACKAGE_PREFIX}-range-v3>=0.12.0-2"
              "${MINGW_PACKAGE_PREFIX}-rust>=1.96.1"
              "${MINGW_PACKAGE_PREFIX}-tdesktop-rust>=7.5.3"
-             "${MINGW_PACKAGE_PREFIX}-tdlib>=1.8.72-2"
+             "${MINGW_PACKAGE_PREFIX}-tdlib"
              "${MINGW_PACKAGE_PREFIX}-tg_owt>=r579.b0f6020"
              "${MINGW_PACKAGE_PREFIX}-tl-expected"
              "${MINGW_PACKAGE_PREFIX}-toomanycooks"
