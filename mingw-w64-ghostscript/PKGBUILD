@@ -7,7 +7,7 @@ pkgver=10.08.1
 pkgrel=1
 pkgdesc="An interpreter for the PostScript language (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url="https://www.ghostscript.com/"
 msys2_repository_url="https://git.ghostscript.com/?p=ghostpdl.git"
 msys2_documentation_url="https://ghostscript.readthedocs.io/"
