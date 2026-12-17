@@ -9,7 +9,7 @@ pkgver=4.41
 pkgrel=1
 pkgdesc="Netscape Portable Runtime (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url="https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSPR"
 msys2_references=(
   'cpe: cpe:/a:mozilla:netscape_portable_runtime'
