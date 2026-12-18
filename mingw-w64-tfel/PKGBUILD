@@ -4,7 +4,7 @@ _realname=tfel
 pkgbase="mingw-w64-${_realname}"
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
 pkgver=5.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='MFront: a code generation tool dedicated to material knowledge (mingw-w64)'
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -24,7 +24,7 @@ makedepends=(
 provides=("${MINGW_PACKAGE_PREFIX}-mfront")
 source=("${msys2_repository_url}/archive/TFEL-${pkgver}/${_realname}-TFEL-${pkgver}.tar.gz")
 noextract=("${_realname}-TFEL-${pkgver}.tar.gz")
-sha256sums=('005711651d92d1570dae1a2e91a84f1a53fb8c0ed2e9c874694cac45f176b585')
+sha256sums=('73295289a7218df22fcbb59d75791862060e1723f3dcc8c5662395dd6b40fea0')
 
 prepare() {
   tar -xf "${_realname}-TFEL-${pkgver}.tar.gz" || true
