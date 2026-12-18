@@ -21,6 +21,7 @@ arch=('any')
 mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
 url="https://www.cmake.org/"
 msys2_repository_url="https://gitlab.kitware.com/cmake/cmake"
+msys2_changelog_url="https://cmake.org/cmake/help/latest/release/index.html"
 msys2_references=(
   'archlinux: cmake'
   'cpe: cpe:2.3:a:cmake_project:cmake'
