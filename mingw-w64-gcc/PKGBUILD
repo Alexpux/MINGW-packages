@@ -6,7 +6,7 @@
 # Contributor: Kirill Müller <krlmlr@mailbox.org>
 # Contributor: dragon-archer <dragon-archer@outlook.com>
 
-if [[ ${CARCH} != i686 ]]; then
+if [[ ${MSYSTEM} != MINGW* ]]; then
   _enable_ada=yes
   _enable_fortran=yes
   _enable_gdb=yes
@@ -18,7 +18,11 @@ if [[ ${CARCH} != i686 ]]; then
 else
   _enable_ada=no
   _enable_fortran=no
+  if [[ ${CARCH} == i686 ]]; then
   _enable_gdb=no
+  else
+  _enable_gdb=yes
+  fi
   _enable_jit=no
   _enable_lto=yes
   _enable_objc=no
@@ -67,7 +71,7 @@ else
   _url=https://gcc.gnu.org/pub/gcc/snapshots/${_version}-${_snapshot}
 fi
 _libdir=lib/gcc/${CHOST}/${_pkgver}
-pkgrel=7
+pkgrel=8
 pkgdesc="The GNU Compiler Collection (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw32' 'mingw64' 'ucrt64')
