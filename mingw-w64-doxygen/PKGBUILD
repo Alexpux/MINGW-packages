@@ -105,6 +105,7 @@ build() {
       -Duse_sys_spdlog=ON \
       -Duse_sys_sqlite3=ON \
       -Dforce_qt="Qt6" \
+      -DPython_EXECUTABLE=${MINGW_PREFIX}/bin/python \
       -S "${_realname}-${pkgver}" \
       -B "build-${MSYSTEM}"
 
