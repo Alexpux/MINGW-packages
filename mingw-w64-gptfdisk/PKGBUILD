@@ -4,10 +4,10 @@ _realname='gptfdisk'
 pkgbase="mingw-w64-${_realname}"
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=1.0.10
-pkgrel=1
+pkgrel=2
 pkgdesc='A text-mode partitioning tool that works on GUID Partition Table (GPT) disks (mingw-w64)'
 arch=('any')
-mingw_arch=('ucrt64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url='https://www.rodsbooks.com/gdisk/'
 msys2_repository_url='https://sourceforge.net/p/gptfdisk/code'
 msys2_references=(
@@ -42,14 +42,15 @@ prepare() {
 build() {
   cd "${_realname}-${pkgver}"
 
-  make -f Makefile.mingw64
+  make -f Makefile.mingw64 CXX=${CXX}
 }
 
 package() {
   cd "${_realname}-${pkgver}"
 
-  install -d "${pkgdir}${MINGW_PREFIX}"/{bin,share/doc/gdisk,share/man/man8}
+  install -d "${pkgdir}${MINGW_PREFIX}"/{bin,share/{doc/gdisk,licenses,man/man8}}
   install -t "${pkgdir}${MINGW_PREFIX}/bin" {,s}gdisk.exe fixparts.exe
   install -m644 -t "${pkgdir}${MINGW_PREFIX}/share/man/man8" {{,s}gdisk,fixparts}.8
   install -m644 -t "${pkgdir}${MINGW_PREFIX}/share/doc/gdisk" README NEWS
+  install -Dm644 COPYING  "${pkgdir}"${MINGW_PREFIX}/share/licenses/${_realname}/LICENSE
 }
