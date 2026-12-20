@@ -5,7 +5,7 @@ _pkgname=aws-lc
 pkgbase=mingw-w64-${_realname}
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=5.18.0
-pkgrel=5
+pkgrel=6
 pkgdesc="General-purpose cryptographic library maintained by the AWS Cryptography team (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -88,7 +88,7 @@ package() {
 
   # Work around aws-lc-sys using -lcrypto regardless of pkg-config,
   # see https://github.com/aws/aws-lc-rs/issues/1327
-  install -D "${pkgdir}${MINGW_PREFIX}/lib/aws-lc"
+  install -d "${pkgdir}${MINGW_PREFIX}/lib/aws-lc"
   for lib in libcrypto.dll.a libcrypto-awslc.dll.a; do
     ln -v "${pkgdir}${MINGW_PREFIX}/lib/libcrypto-awslc.dll.a" \
       "${pkgdir}${MINGW_PREFIX}/lib/aws-lc/${lib}"
