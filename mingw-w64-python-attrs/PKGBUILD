@@ -26,7 +26,7 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-hatch-vcs"
   "${MINGW_PACKAGE_PREFIX}-python-hatch-fancy-pypi-readme"
 )
-if [[ ${MSYSTEM} != MINGW64 ]]; fi
+if [[ ${MSYSTEM} != MINGW64 ]]; then
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-cloudpickle"
   "${MINGW_PACKAGE_PREFIX}-python-hypothesis"
