@@ -88,7 +88,7 @@ package() {
 
   # Work around aws-lc-sys using -lcrypto regardless of pkg-config,
   # see https://github.com/aws/aws-lc-rs/issues/1327
-  isntall -D "${pkgdir}${MINGW_PREFIX}/lib/aws-lc"
+  install -D "${pkgdir}${MINGW_PREFIX}/lib/aws-lc"
   for lib in libcrypto.dll.a libcrypto-awslc.dll.a; do
     ln -v "${pkgdir}${MINGW_PREFIX}/lib/libcrypto-awslc.dll.a" \
       "${pkgdir}${MINGW_PREFIX}/lib/aws-lc/${lib}"
