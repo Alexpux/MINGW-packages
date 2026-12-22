@@ -39,7 +39,7 @@ source=(
 noextract=("${_realname}-${pkgver}.tar.gz")
 sha256sums=('c29d7f1985082ce1726b6b52e57197e49a4b194dff6afe54e191596d3ed66442'
             '13fc7391b0f4387d6a3e214b84d4e4eccce7955974b9c530edea74e672db95c6'
-            '5cdeb97a903fb9aba6e7697b53b8cacbb02e7450c9f0d648d721cf58d8debbb8')
+            '072471368f46391f264ed0d899678f6f6d5430302a0d879696711eae81cb909e')
 
 prepare() {
   # Can't create 'appstream-1.0.4/tests/samples/compose/usr/share/locale/dir_loop/loop': File name too long
