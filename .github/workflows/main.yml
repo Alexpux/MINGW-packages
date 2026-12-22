@@ -135,3 +135,4 @@ jobs:
         with:
           repo: ${{ matrix.repo }}
           path: artifacts
+          report-artifact: ${{ matrix.msystem }}-report
