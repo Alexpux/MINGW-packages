@@ -9,7 +9,7 @@ pkgdesc="C++ bindings to libxml2 (mingw-w64)"
 url="https://libxmlplusplus.github.io/libxmlplusplus/"
 msys2_repository_url="https://github.com/libxmlplusplus/libxmlplusplus"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 license=('spdx:LGPL-2.1-or-later')
 depends=(
   "${MINGW_PACKAGE_PREFIX}-cc-libs"
