@@ -3,8 +3,8 @@
 _realname=pyqt5
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-python-${_realname}")
-pkgver=5.15.11
-pkgrel=5
+pkgver=5.15.12
+pkgrel=1
 pkgdesc="Qt5 bindings for Python (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -16,6 +16,7 @@ msys2_references=(
 license=('spdx:GPL-3.0-or-later')
 depends=("${MINGW_PACKAGE_PREFIX}-python"
          "${MINGW_PACKAGE_PREFIX}-pyqt5-sip"
+         "${MINGW_PACKAGE_PREFIX}-cc-libs"
          "${MINGW_PACKAGE_PREFIX}-qt5-base")
 optdepends=("${MINGW_PACKAGE_PREFIX}-qt5-declarative"
             "${MINGW_PACKAGE_PREFIX}-qt5-multimedia"
@@ -54,8 +55,8 @@ makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
              "${MINGW_PACKAGE_PREFIX}-qt5-winextras"
              "${MINGW_PACKAGE_PREFIX}-qt5-xmlpatterns"
              $([[ ${CARCH} == aarch64 ]] || echo "${MINGW_PACKAGE_PREFIX}-qtwebkit"))
-source=(https://pypi.python.org/packages/source/P/PyQt5/PyQt5-${pkgver}.tar.gz)
-sha256sums=('fda45743ebb4a27b4b1a51c6d8ef455c4c1b5d610c90d2934c7802b5c1557c52')
+source=(https://pypi.python.org/packages/source/P/PyQt5/pyqt5-${pkgver}.tar.gz)
+sha256sums=('e91b0e96f8efbf93b1f6ea18b354e453aab2b969d975da35440f3a79a11b46f8')
 
 prepare() {
   cd "${srcdir}"
@@ -66,19 +67,27 @@ prepare() {
 build() {
   cd python-build-${MSYSTEM}
 
+  local _build_type
+  if check_option "debug" "n"; then
+    _build_type="release"
+  else
+    _build_type="debug"
+  fi
+
   CXXFLAGS+=" -Wno-deprecated-declarations" \
   MSYS2_ARG_CONV_EXCL="--api-dir=;" \
   ${MINGW_PREFIX}/bin/sip-build \
     --confirm-license \
     --link-full-dll \
     --no-make \
-    --concatenate 2 \
+    --concatenate $(nproc) \
     --api-dir=${MINGW_PREFIX}/share/qt5/qsci/api/python \
     --qmake=${MINGW_PREFIX}/bin/qmake-qt5.exe \
-    --verbose
+    --qmake-setting "CONFIG+=${_build_type}" \
+    --qmake-setting "CONFIG+=warn_off" \
+    --qmake-setting "QMAKE_CXXFLAGS=${CXXFLAGS}"
 
-    cd build
-    make V=1
+    make -C build
 }
 
 package(){
