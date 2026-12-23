@@ -3,7 +3,7 @@
 _realname=zathura-pdf-poppler
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
-pkgver=2026.07.18
+pkgver=2026.12.22
 pkgrel=1
 pkgdesc="PDF support for zathura (poppler). (mingw-w64)"
 arch=('any')
@@ -22,7 +22,7 @@ makedepends=("${MINGW_PACKAGE_PREFIX}-cc"
 checkdepends=("${MINGW_PACKAGE_PREFIX}-appstream"
               "${MINGW_PACKAGE_PREFIX}-desktop-file-utils")
 source=("https://pwmt.org/projects/zathura-pdf-poppler/download/${_realname}-${pkgver}.tar.xz")
-sha256sums=('605d3f2c2e90efbc0434bb7206f013dc8ff99d8b679c6b519e13543777635bf1')
+sha256sums=('1bf4063c32818980851ff1fc09c97e81049fe6db9a8dec7cfff6be0be910cf9f')
 
 build() {
   if [[ ${CC} == clang ]]; then
