@@ -2,10 +2,10 @@ _realname=ppsspp
 pkgbase=mingw-w64-${_realname}
 pkgname="${MINGW_PACKAGE_PREFIX}-${_realname}"
 pkgver=2.0.2
-pkgrel=1
+pkgrel=2
 pkgdesc="A fast and portable PlayStation Portable emulator (mingw-w64)"
 arch=('any')
-mingw_arch=('ucrt64' 'clang64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url="https://www.ppsspp.org/"
 msys2_repository_url="https://github.com/hrydgard/ppsspp"
 msys2_references=(
@@ -34,17 +34,25 @@ noextract=("ppsspp-${pkgver}.tar.xz")
 source=(
 	"https://github.com/hrydgard/ppsspp/releases/download/v${pkgver}/ppsspp-${pkgver}.tar.xz"
 	"001-ppsspp-2.0.1-Change-default-directories.patch"
+	"002-ppsspp-2.0.2-Add-missing-header-clangarm64.patch::https://github.com/hrydgard/ppsspp/commit/c3b71bf91d1bb563719c0c51e08e26b799a63c6c.patch"
 )
 sha256sums=(
 'e3d26045861453796908c3319fef7e2ffd55ebe8af269b8dfc903f1206849462'
 '0931dce250ba281fa50c2390268b158c9e6222eec37787c111492f108ef81d54'
+'87a3b5bc1c8ed3f19a58e8beddd840d868ad5435dc4853bd638cb4735f4476b5'
 )
 
 prepare() {
   bsdtar -xf "ppsspp-${pkgver}.tar.xz" || :
   
-  patch -d "${srcdir}/${_realname}-${pkgver}" -Np1 \
-    -i "${srcdir}/001-ppsspp-2.0.1-Change-default-directories.patch"
+  local patch_file
+  for patch_file in \
+    "001-ppsspp-2.0.1-Change-default-directories.patch" \
+    "002-ppsspp-2.0.2-Add-missing-header-clangarm64.patch"
+  do
+    patch -d "${srcdir}/${_realname}-${pkgver}" -Np1 \
+      -i "${srcdir}/${patch_file}"
+  done
 }
 
 build() {
