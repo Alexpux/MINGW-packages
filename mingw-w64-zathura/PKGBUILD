@@ -3,8 +3,8 @@
 _realname=zathura
 pkgbase=mingw-w64-${_realname}
 pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
-pkgver=2026.10.23
-pkgrel=2
+pkgver=2026.12.22
+pkgrel=1
 pkgdesc="Document viewer. (mingw-w64)"
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
@@ -38,8 +38,8 @@ optdepends=("${MINGW_PACKAGE_PREFIX}-zathura-cb: Comic Book support"
             "${MINGW_PACKAGE_PREFIX}-zathura-ps: PostScript support")
 source=("https://pwmt.org/projects/zathura/download/${_realname}-${pkgver}.tar.xz"
         "001-fix-build-on-mingw.patch")
-sha256sums=('29a0931527f63c832f50eeef169d885a5db52a3a9e13b12a3a7beca9aaf63d2d'
-            '3edb15e08f146cb26b9170b9e5a6105d07f0a61dcf7406742a1bdbaaa72894b4')
+sha256sums=('9bf287fb0ebd79f6dd1cd370612f6ab12a429acae1c351044547aeec781ba705'
+            '77005f4be5610d0c8b60dfddce8eeffbf67e5183884d6d638a8b49475de9fcde')
 
 prepare() {
   cd "${_realname}-${pkgver}"
