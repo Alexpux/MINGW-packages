@@ -8,7 +8,7 @@ pkgver=${_pkgver//-/}
 pkgrel=4
 pkgdesc="Fast, safe, thread-friendly regular expression engine (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 msys2_references=(
   'archlinux: re2'
 )

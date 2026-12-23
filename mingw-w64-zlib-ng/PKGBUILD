@@ -14,7 +14,7 @@ msys2_references=(
   'gentoo: sys-libs/zlib-ng'
 )
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 license=("spdx:Zlib")
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
