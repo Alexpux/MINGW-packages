@@ -49,7 +49,6 @@ build() {
 
   export ZSTD_SYS_USE_PKG_CONFIG=1
   export CARGO_PROFILE_RELEASE_LTO=fat # upstream decided to avoid lto for build time, but we do since we build few features
-  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 # next version's default
   cargo build --release --frozen --no-default-features --features="coff-x86_64,x86_64,arm64"
 }
 
