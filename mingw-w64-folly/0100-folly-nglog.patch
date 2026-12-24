@@ -3,10 +3,25 @@ Build folly against ng-log instead of glog (optional, _use_nglog=yes).
 Applied after the rest of the series: switches the CMake lookups and the
 installed folly-config.cmake to the ng-log::ng-log target, the
 <glog/...> includes to <ng-log/...>, and the google:: logging API to nglog::.
+The NGLOG_* severity constants are at global scope in ng-log (0.8.4), not in
+nglog::.
 
---- a/cmake/folly-config.cmake.in    2026-05-26 08:39:09.504082200 +0300
-+++ b/cmake/folly-config.cmake.in    2026-05-26 08:39:20.690767500 +0300
-@@ -39,7 +39,7 @@
+--- a/cmake/folly-config.cmake.in
++++ b/cmake/folly-config.cmake.in
+@@ -20,9 +20,9 @@
+ # folly's prefix directory in the FOLLY_PREFIX_DIR variable
+ set(FOLLY_PREFIX_DIR "${PACKAGE_PREFIX_DIR}")
+ 
+-# Find glog before loading targets, since targets reference the glog::glog target
+-if(NOT TARGET glog::glog)
+-  find_package(Glog QUIET)
++# Find ng-log before loading targets, since targets reference the ng-log::ng-log target
++if(NOT TARGET ng-log::ng-log)
++  find_dependency(ng-log CONFIG)
+ endif()
+ 
+ # Likewise for gflags, which the targets name when folly built it as a
+@@ -60,7 +60,7 @@
  find_dependency(FastFloat CONFIG)
  set(GFLAGS_USE_TARGET_NAMESPACE ON)
  find_dependency(gflags CONFIG)
@@ -17,7 +32,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #find_dependency(BZip2 CONFIG)
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -591,7 +591,7 @@
+@@ -595,7 +595,7 @@
        follybenchmark
        folly
        ${LIBGMOCK_LIBRARIES}
@@ -26,7 +41,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
    )
    if (FOLLY_HAVE_OPENSSL)
      target_sources(
-@@ -618,7 +618,7 @@
+@@ -623,7 +623,7 @@
      target_include_directories(folly_test_support_main
        SYSTEM PUBLIC ${LIBGMOCK_INCLUDE_DIR} ${GTEST_INCLUDE_DIRS})
      target_link_libraries(folly_test_support_main
@@ -46,21 +61,6 @@ installed folly-config.cmake to the ng-log::ng-log target, the
    list(REMOVE_DUPLICATES compile_deps)
    foreach (compile_dep IN LISTS compile_deps)
      if (NOT TARGET ${compile_dep})
---- a/cmake/folly-config.cmake.in
-+++ b/cmake/folly-config.cmake.in
-@@ -20,9 +20,9 @@
- # folly's prefix directory in the FOLLY_PREFIX_DIR variable
- set(FOLLY_PREFIX_DIR "${PACKAGE_PREFIX_DIR}")
- 
--# Find glog before loading targets, since targets reference the glog::glog target
--if(NOT TARGET glog::glog)
--  find_package(Glog QUIET)
-+# Find ng-log before loading targets, since targets reference the ng-log::ng-log target
-+if(NOT TARGET ng-log::ng-log)
-+  find_dependency(ng-log CONFIG)
- endif()
- 
- # Likewise for gflags, which the targets name when folly built it as a
 --- a/cmake/folly-config.h.cmake
 +++ b/cmake/folly-config.h.cmake
 @@ -35,7 +35,7 @@
@@ -130,7 +130,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
 --- a/folly/CancellationToken.cpp
 +++ b/folly/CancellationToken.cpp
 @@ -21,7 +21,7 @@
- #include <folly/portability/Memory.h>
+ #include <folly/lang/New.h>
  #include <folly/synchronization/detail/Sleeper.h>
  
 -#include <glog/logging.h>
@@ -247,7 +247,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
 +#include <ng-log/logging.h>
  
  #include <folly/Portability.h>
- #include <folly/detail/GroupVarintDetail.h>
+ #include <folly/Range.h>
 --- a/folly/MPMCPipeline.h
 +++ b/folly/MPMCPipeline.h
 @@ -18,7 +18,7 @@
@@ -270,17 +270,6 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/ConstructorCallbackList.h>
  #include <folly/Function.h>
  #include <folly/Optional.h>
---- a/folly/PackedSyncPtr.h
-+++ b/folly/PackedSyncPtr.h
-@@ -18,7 +18,7 @@
- 
- #include <type_traits>
- 
--#include <glog/logging.h>
-+#include <ng-log/logging.h>
- 
- #include <folly/Portability.h>
- #include <folly/synchronization/SmallLocks.h>
 --- a/folly/Random.cpp
 +++ b/folly/Random.cpp
 @@ -19,7 +19,7 @@
@@ -437,8 +426,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <immintrin.h>
 --- a/folly/compression/QuotientMultiSet-inl.h
 +++ b/folly/compression/QuotientMultiSet-inl.h
-@@ -29,7 +29,7 @@
- #include <folly/lang/BitsClass.h>
+@@ -32,7 +32,7 @@
+ #include <folly/lang/Exception.h>
  #include <folly/lang/SafeAssert.h>
  
 -#include <glog/logging.h>
@@ -514,7 +503,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/compression/test/CompressionTest.cpp
 +++ b/folly/compression/test/CompressionTest.cpp
-@@ -23,7 +23,7 @@
+@@ -24,7 +24,7 @@
  #include <unordered_map>
  #include <utility>
  
@@ -536,7 +525,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/concurrency/CacheLocality.cpp
 +++ b/folly/concurrency/CacheLocality.cpp
-@@ -31,7 +31,7 @@
+@@ -34,7 +34,7 @@
  
  #include <fmt/compile.h>
  #include <fmt/core.h>
@@ -558,8 +547,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <chrono>
 --- a/folly/concurrency/UnboundedQueue.h
 +++ b/folly/concurrency/UnboundedQueue.h
-@@ -20,7 +20,7 @@
- #include <chrono>
+@@ -21,7 +21,7 @@
+ #include <cstdint>
  #include <memory>
  
 -#include <glog/logging.h>
@@ -604,7 +593,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
 +++ b/folly/concurrency/container/test/RelaxedConcurrentPriorityQueueTest.cpp
 @@ -27,7 +27,7 @@
  #include <folly/synchronization/AtomicNotification.h>
- #include <folly/test/DeterministicSchedule.h>
+ #include <folly/synchronization/testing/DeterministicSchedule.h>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -646,7 +635,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/lang/Keep.h>
 --- a/folly/concurrency/test/CacheLocalityTest.cpp
 +++ b/folly/concurrency/test/CacheLocalityTest.cpp
-@@ -30,7 +30,7 @@
+@@ -32,7 +32,7 @@
  #include <folly/test/TestUtils.h>
  #include <folly/testing/TestUtil.h>
  
@@ -657,9 +646,9 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/concurrency/test/DynamicBoundedQueueTest.cpp
 +++ b/folly/concurrency/test/DynamicBoundedQueueTest.cpp
-@@ -21,7 +21,7 @@
- #include <folly/portability/GFlags.h>
+@@ -22,7 +22,7 @@
  #include <folly/portability/GTest.h>
+ #include <folly/synchronization/testing/DeterministicSchedule.h>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -734,7 +723,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/init/Init.h>
 --- a/folly/container/test/F14MapTest.cpp
 +++ b/folly/container/test/F14MapTest.cpp
-@@ -24,7 +24,7 @@
+@@ -26,7 +26,7 @@
  #include <typeinfo>
  #include <unordered_map>
  
@@ -745,7 +734,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/Conv.h>
 --- a/folly/container/test/F14SetTest.cpp
 +++ b/folly/container/test/F14SetTest.cpp
-@@ -32,7 +32,7 @@
+@@ -35,7 +35,7 @@
  #include <unordered_map>
  #include <unordered_set>
  
@@ -941,8 +930,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/Exception.h>
 --- a/folly/debugging/symbolizer/SignalHandler.cpp
 +++ b/folly/debugging/symbolizer/SignalHandler.cpp
-@@ -26,7 +26,7 @@
- #include <mutex>
+@@ -27,7 +27,7 @@
+ #include <string_view>
  #include <vector>
  
 -#include <glog/logging.h>
@@ -952,7 +941,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/ScopeGuard.h>
 --- a/folly/debugging/symbolizer/test/DwarfBenchmark.cpp
 +++ b/folly/debugging/symbolizer/test/DwarfBenchmark.cpp
-@@ -82,7 +82,7 @@
+@@ -81,7 +81,7 @@
  
  int main(int argc, char* argv[]) {
    folly::gflags::ParseCommandLineFlags(&argc, &argv, true);
@@ -974,15 +963,15 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/debugging/symbolizer/test/SignalHandlerTest.cpp
 +++ b/folly/debugging/symbolizer/test/SignalHandlerTest.cpp
-@@ -27,7 +27,7 @@
- #include <folly/executors/IOThreadPoolExecutor.h>
- #include <folly/portability/GTest.h>
+@@ -28,7 +28,7 @@
+ #include <folly/portability/SysSyscall.h>
+ #include <folly/portability/Unistd.h>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
  
- #include <array>
- #include <memory>
+ #include <signal.h>
+ #include <string_view>
 --- a/folly/debugging/symbolizer/test/StackTraceLargeBenchmark.cpp
 +++ b/folly/debugging/symbolizer/test/StackTraceLargeBenchmark.cpp
 @@ -36,7 +36,7 @@
@@ -1029,15 +1018,15 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/debugging/symbolizer/test/SymbolizerTest.cpp
 +++ b/folly/debugging/symbolizer/test/SymbolizerTest.cpp
-@@ -20,7 +20,7 @@
- #include <array>
+@@ -21,7 +21,7 @@
  #include <cstdlib>
+ #include <string_view>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
  #include <folly/Demangle.h>
- #include <folly/Range.h>
  #include <folly/ScopeGuard.h>
+ #include <folly/debugging/symbolizer/ElfCache.h>
 --- a/folly/detail/BenchmarkAdaptive.h
 +++ b/folly/detail/BenchmarkAdaptive.h
 @@ -18,7 +18,7 @@
@@ -1600,7 +1589,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/io/IOBuf.h
 +++ b/folly/io/IOBuf.h
-@@ -31,7 +31,7 @@
+@@ -32,7 +32,7 @@
  #include <string>
  #include <type_traits>
  
@@ -1818,17 +1807,6 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
  #include <folly/portability/GTest.h>
  
---- a/folly/io/async/test/IoTestTempFileUtil.h
-+++ b/folly/io/async/test/IoTestTempFileUtil.h
-@@ -16,7 +16,7 @@
- 
- #pragma once
- 
--#include <glog/logging.h>
-+#include <ng-log/logging.h>
- 
- #include <folly/io/FsUtil.h>
- #include <folly/testing/TestUtil.h>
 --- a/folly/io/async/test/IoUringProvidedBufferRingBenchmark.cpp
 +++ b/folly/io/async/test/IoUringProvidedBufferRingBenchmark.cpp
 @@ -22,7 +22,7 @@
@@ -1886,8 +1864,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/Unistd.h>
 --- a/folly/io/test/FsUtilTest.cpp
 +++ b/folly/io/test/FsUtilTest.cpp
-@@ -21,7 +21,7 @@
- #include <random>
+@@ -23,7 +23,7 @@
+ #include <string_view>
  
  #include <fmt/core.h>
 -#include <glog/logging.h>
@@ -1952,8 +1930,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/json/dynamic.cpp
 +++ b/folly/json/dynamic.cpp
-@@ -18,7 +18,7 @@
- 
+@@ -20,7 +20,7 @@
+ #include <compare>
  #include <numeric>
  
 -#include <glog/logging.h>
@@ -2051,7 +2029,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/Conv.h>
 --- a/folly/logging/AutoTimer.h
 +++ b/folly/logging/AutoTimer.h
-@@ -21,7 +21,7 @@
+@@ -22,7 +22,7 @@
  #include <type_traits>
  
  #include <fmt/format.h>
@@ -2070,16 +2048,16 @@ installed folly-config.cmake to the ng-log::ng-log target, the
 +constexpr folly::LogLevel asFollyLogLevel(::nglog::LogSeverity severity) {
    switch (severity) {
 -    case ::google::GLOG_FATAL:
-+    case ::nglog::NGLOG_FATAL:
++    case ::NGLOG_FATAL:
        return folly::LogLevel::FATAL;
 -    case ::google::GLOG_ERROR:
-+    case ::nglog::NGLOG_ERROR:
++    case ::NGLOG_ERROR:
        return folly::LogLevel::ERR;
 -    case ::google::GLOG_WARNING:
-+    case ::nglog::NGLOG_WARNING:
++    case ::NGLOG_WARNING:
        return folly::LogLevel::WARNING;
 -    case ::google::GLOG_INFO:
-+    case ::nglog::NGLOG_INFO:
++    case ::NGLOG_INFO:
        return folly::LogLevel::INFO;
      default:
        return folly::LogLevel::INFO2;
@@ -2303,15 +2281,15 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  namespace observer_detail {
 --- a/folly/observer/detail/ObserverManager.h
 +++ b/folly/observer/detail/ObserverManager.h
-@@ -16,7 +16,7 @@
- 
- #pragma once
+@@ -19,7 +19,7 @@
+ #include <chrono>
+ #include <type_traits>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
  
+ #include <folly/Chrono.h>
  #include <folly/Portability.h>
- #include <folly/fibers/FiberManager.h>
 --- a/folly/result/detail/rich_exception_ptr_storage.cpp
 +++ b/folly/result/detail/rich_exception_ptr_storage.cpp
 @@ -18,7 +18,7 @@
@@ -2369,15 +2347,15 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/stats/Histogram-inl.h
 +++ b/folly/stats/Histogram-inl.h
-@@ -18,7 +18,7 @@
- 
+@@ -19,7 +19,7 @@
+ #include <limits>
  #include <stdexcept>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
  
+ #include <folly/ConstexprMath.h>
  #include <folly/Conv.h>
- #include <folly/lang/Exception.h>
 --- a/folly/stats/MultiLevelTimeSeries-inl.h
 +++ b/folly/stats/MultiLevelTimeSeries-inl.h
 @@ -17,7 +17,7 @@
@@ -2413,8 +2391,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/Utility.h>
 --- a/folly/stats/detail/DoubleRadixSort.cpp
 +++ b/folly/stats/detail/DoubleRadixSort.cpp
-@@ -19,7 +19,7 @@
- #include <algorithm>
+@@ -20,7 +20,7 @@
+ #include <cmath>
  #include <cstring>
  
 -#include <glog/logging.h>
@@ -2479,8 +2457,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/ScopeGuard.h>
 --- a/folly/synchronization/HazptrObj.h
 +++ b/folly/synchronization/HazptrObj.h
-@@ -19,7 +19,7 @@
- #include <atomic>
+@@ -20,7 +20,7 @@
+ #include <cstdint>
  #include <memory>
  
 -#include <glog/logging.h>
@@ -2578,9 +2556,9 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/synchronization/test/FlatCombiningTest.cpp
 +++ b/folly/synchronization/test/FlatCombiningTest.cpp
-@@ -20,7 +20,7 @@
- 
+@@ -22,7 +22,7 @@
  #include <folly/portability/GTest.h>
+ #include <folly/synchronization/FlatCombining.h>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -2589,7 +2567,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/synchronization/test/FlatCombiningTestHelpers.h
 +++ b/folly/synchronization/test/FlatCombiningTestHelpers.h
-@@ -24,7 +24,7 @@
+@@ -25,7 +25,7 @@
  
  #include <folly/Benchmark.h>
  
@@ -2611,15 +2589,15 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/synchronization/test/RcuTest.cpp
 +++ b/folly/synchronization/test/RcuTest.cpp
-@@ -19,7 +19,7 @@
- #include <thread>
+@@ -23,7 +23,7 @@
+ #include <type_traits>
  #include <vector>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
  
  #include <folly/Benchmark.h>
- #include <folly/Random.h>
+ #include <folly/Portability.h>
 --- a/folly/synchronization/test/SemaphoreTest.cpp
 +++ b/folly/synchronization/test/SemaphoreTest.cpp
 @@ -21,7 +21,7 @@
@@ -2794,7 +2772,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
  #include <folly/Memory.h>
  #include <folly/Random.h>
-@@ -504,7 +504,7 @@
+@@ -547,7 +547,7 @@
  
  int main(int argc, char* argv[]) {
    testing::InitGoogleTest(&argc, argv);
@@ -2825,17 +2803,6 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
  #include <folly/Random.h>
  #include <folly/container/irange.h>
---- a/folly/test/DeterministicSchedule.h
-+++ b/folly/test/DeterministicSchedule.h
-@@ -29,7 +29,7 @@
- #include <unordered_set>
- #include <vector>
- 
--#include <glog/logging.h>
-+#include <ng-log/logging.h>
- 
- #include <folly/ScopeGuard.h>
- #include <folly/concurrency/CacheLocality.h>
 --- a/folly/test/ExpectedTest.cpp
 +++ b/folly/test/ExpectedTest.cpp
 @@ -25,7 +25,7 @@
@@ -2849,9 +2816,9 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/test/FBStringTest.cpp
 +++ b/folly/test/FBStringTest.cpp
-@@ -24,7 +24,7 @@
- #include <random>
+@@ -25,7 +25,7 @@
  #include <sstream>
+ #include <utility>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -3065,9 +3032,9 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/test/SingletonTest.cpp
 +++ b/folly/test/SingletonTest.cpp
-@@ -19,7 +19,7 @@
- #include <cstdlib>
- #include <thread>
+@@ -30,7 +30,7 @@
+ #include <sys/prctl.h>
+ #endif
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -3087,7 +3054,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  
 --- a/folly/test/StringTest.cpp
 +++ b/folly/test/StringTest.cpp
-@@ -30,7 +30,7 @@
+@@ -29,7 +29,7 @@
  #include <tuple>
  #include <vector>
  
@@ -3175,9 +3142,9 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/portability/GTest.h>
 --- a/folly/test/TryTest.cpp
 +++ b/folly/test/TryTest.cpp
-@@ -16,7 +16,7 @@
+@@ -18,7 +18,7 @@
  
- #include <folly/Try.h>
+ #include <tuple>
  
 -#include <glog/logging.h>
 +#include <ng-log/logging.h>
@@ -3239,7 +3206,7 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/ScopeGuard.h>
 --- a/folly/testing/TestUtil.cpp
 +++ b/folly/testing/TestUtil.cpp
-@@ -19,7 +19,7 @@
+@@ -22,7 +22,7 @@
  #include <sys/stat.h>
  #include <sys/types.h>
  
@@ -3250,8 +3217,8 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/File.h>
 --- a/folly/testing/test/TestUtilTest.cpp
 +++ b/folly/testing/test/TestUtilTest.cpp
-@@ -18,7 +18,7 @@
- 
+@@ -20,7 +20,7 @@
+ #include <string_view>
  #include <system_error>
  
 -#include <glog/logging.h>
@@ -3294,3 +3261,47 @@ installed folly-config.cmake to the ng-log::ng-log target, the
  #include <folly/Utility.h>
  #include <folly/portability/SysMman.h>
  #include <folly/tracing/AsyncStack.h>
+--- a/folly/io/async/testing/AsyncSocketTestCallbacks.h
++++ b/folly/io/async/testing/AsyncSocketTestCallbacks.h
+@@ -27,7 +27,7 @@
+ #include <utility>
+ #include <vector>
+ 
+-#include <glog/logging.h>
++#include <ng-log/logging.h>
+ 
+ #include <folly/io/IOBuf.h>
+ #include <folly/io/async/AsyncSocketException.h>
+--- a/folly/io/async/testing/TestServerSocket.h
++++ b/folly/io/async/testing/TestServerSocket.h
+@@ -20,7 +20,7 @@
+ #include <cstring>
+ #include <memory>
+ 
+-#include <glog/logging.h>
++#include <ng-log/logging.h>
+ 
+ #include <folly/ScopeGuard.h>
+ #include <folly/SocketAddress.h>
+--- a/folly/synchronization/testing/DeterministicSchedule.h
++++ b/folly/synchronization/testing/DeterministicSchedule.h
+@@ -29,7 +29,7 @@
+ #include <unordered_set>
+ #include <vector>
+ 
+-#include <glog/logging.h>
++#include <ng-log/logging.h>
+ 
+ #include <folly/ScopeGuard.h>
+ #include <folly/concurrency/CacheLocality.h>
+--- a/folly/test/PackedSyncPtrTest.cpp
++++ b/folly/test/PackedSyncPtrTest.cpp
+@@ -20,7 +20,7 @@
+ #include <unordered_map>
+ #include <utility>
+ 
+-#include <glog/logging.h>
++#include <ng-log/logging.h>
+ 
+ #include <folly/portability/GTest.h>
+ 

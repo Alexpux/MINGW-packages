@@ -1,5 +1,7 @@
 Fix building and running the tests on MinGW-w64 (GCC and clang).
 
+* CMakeLists.txt: fbstring_test is WINDOWS_DISABLED, so it may not exist; link
+  jemalloc to it only when it does (CMake failed to configure on Windows).
 * SysTime.h: include <sys/time.h> for mingw-w64's gettimeofday().
 * HHWheelTimerSlowTests.cpp: include Unistd.h for usleep(); keep the 10000
   timeouts of the Stress test off the 1MB main thread stack.
@@ -79,7 +81,7 @@ Fix building and running the tests on MinGW-w64 (GCC and clang).
 --- a/folly/io/async/test/HHWheelTimerSlowTests.cpp
 +++ b/folly/io/async/test/HHWheelTimerSlowTests.cpp
 @@ -23,6 +23,7 @@
- #include <folly/io/async/test/UndelayedDestruction.h>
+ #include <folly/io/async/HHWheelTimer.h>
  #include <folly/io/async/test/Util.h>
  #include <folly/portability/GTest.h>
 +#include <folly/portability/Unistd.h>
@@ -98,7 +100,7 @@ Fix building and running the tests on MinGW-w64 (GCC and clang).
      long timeout = Random::rand32(1, 10000);
 --- a/folly/io/test/FsUtilTest.cpp
 +++ b/folly/io/test/FsUtilTest.cpp
-@@ -101,7 +101,7 @@
+@@ -112,7 +112,7 @@
  
    create_directories(a.parent_path());
    create_directories(a.parent_path() / "../lib");
@@ -318,3 +320,17 @@ Fix building and running the tests on MinGW-w64 (GCC and clang).
  #endif
  
  BENCHMARK(hardcoded_decimal_notation_STRTOFL_COPY, n) {
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2349,7 +2349,10 @@
+     )
+     find_library(FOLLY_JEMALLOC_LIB jemalloc)
+     if (FOLLY_JEMALLOC_LIB)
+-      target_link_libraries(fbstring_test PRIVATE ${FOLLY_JEMALLOC_LIB})
++      # fbstring_test is WINDOWS_DISABLED, so it may not exist.
++      if (TARGET fbstring_test)
++        target_link_libraries(fbstring_test PRIVATE ${FOLLY_JEMALLOC_LIB})
++      endif ()
+       target_link_libraries(memory_mallctl_helper_test PRIVATE ${FOLLY_JEMALLOC_LIB})
+     endif()
+   endif()

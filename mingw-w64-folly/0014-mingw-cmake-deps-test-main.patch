@@ -1,9 +1,21 @@
 Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
 
-* cmake/folly-deps.cmake: bzip2 and lz4 (built with make) ship no CMake
-  package config, so find_package(... CONFIG) did not find them and folly
-  was built without bzip2 and lz4 support. Fall back to CMake's FindBZip2
-  and to find_path()/find_library() for lz4.
+* cmake/folly-deps.cmake: bzip2 (built with make) ships no CMake package
+  config, so find_package(... CONFIG) did not find it and folly was built
+  without bzip2 support. Fall back to CMake's FindBZip2.
+* cmake/folly-deps.cmake, cmake/folly-config.cmake.in: lz4 built with CMake
+  has a config, but its lz4::lz4 is an INTERFACE target without a location,
+  which left folly with lz4 support and nothing to link. Link
+  LZ4::lz4_shared or LZ4::lz4_static as BUILD_SHARED_LIBS says, and let
+  folly-config.cmake find lz4 for it. Without the config (lz4 built with
+  make), fall back to find_path()/find_library().
+* cmake/folly-deps.cmake, cmake/folly-config.cmake.in: link the
+  Snappy::snappy target instead of its IMPORTED_LOCATION, which is the DLL.
+  Snappy's config makes Snappy::snappy shared or static by the caller's
+  BUILD_SHARED_LIBS, so ask for the component folly is built as, here and in
+  folly-config.cmake, so that folly's users get the same library. The
+  component is optional: the config never sets Snappy_<component>_FOUND, so
+  requiring one makes it report Snappy as not found.
 * cmake/folly-deps.cmake: the UCRT64 jemalloc also exports operator
   new/delete. Linked before the C++ runtime (which the driver appends last),
   every module linking folly took new/delete from jemalloc while libstdc++,
@@ -23,7 +35,7 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
   so only the import libraries were installed and the DLLs were missing.
 --- a/cmake/folly-deps.cmake
 +++ b/cmake/folly-deps.cmake
-@@ -367,6 +367,13 @@
+@@ -369,6 +369,13 @@
      message(STATUS "BZip2::BZip2 library: ${BZIP2_LIBRARIES}")
    endif ()
    list(APPEND FOLLY_INCLUDE_DIRECTORIES ${BZIP2_INCLUDE_DIRS})
@@ -37,11 +49,34 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
  endif ()
  folly_add_external_library(bz2 LIBRARIES ${BZIP2_LIBRARIES})
  
-@@ -388,6 +395,17 @@
-     message(STATUS "lz4::lz4 library: ${LZ4_LIBRARY}")
-   endif ()
-   list(APPEND FOLLY_INCLUDE_DIRECTORIES ${LZ4_INCLUDE_DIR})
+@@ -379,17 +386,32 @@
+ endif ()
+ folly_add_external_library(lzma LIBRARIES ${LIBLZMA_LIBRARIES})
+ 
++# lz4 built with CMake exports LZ4::lz4_shared and LZ4::lz4_static; its
++# lz4::lz4 is an INTERFACE target without a library location.
+ find_package(lz4 CONFIG)
+-set(FOLLY_HAVE_LIBLZ4 ${lz4_FOUND})
+-if (lz4_FOUND)
+-  if (TARGET lz4::lz4)
+-    get_target_property(LZ4_LIBRARY lz4::lz4 IMPORTED_LOCATION)
+-    if (NOT LZ4_LIBRARY)
+-      get_target_property(LZ4_LIBRARY lz4::lz4 IMPORTED_LOCATION_RELEASE)
+-    endif ()
+-    message(STATUS "lz4::lz4 library: ${LZ4_LIBRARY}")
++if (BUILD_SHARED_LIBS)
++  set(_folly_lz4_target LZ4::lz4_shared)
 +else ()
++  set(_folly_lz4_target LZ4::lz4_static)
++endif ()
++if (TARGET ${_folly_lz4_target})
++  set(FOLLY_HAVE_LIBLZ4 ON)
++  # folly-config.cmake then finds lz4 for the exported target.
++  set(FOLLY_LZ4_CONFIG ON)
++  set(LZ4_LIBRARY ${_folly_lz4_target})
++  message(STATUS "lz4 library: ${LZ4_LIBRARY}")
++else ()
++  set(FOLLY_LZ4_CONFIG OFF)
 +  # lz4 built with make ships only a pkg-config file; find it directly.
 +  find_path(LZ4_INCLUDE_DIR NAMES lz4.h)
 +  find_library(LZ4_LIBRARY NAMES lz4 liblz4)
@@ -51,11 +86,47 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
 +    list(APPEND FOLLY_INCLUDE_DIRECTORIES ${LZ4_INCLUDE_DIR})
 +  else ()
 +    set(FOLLY_HAVE_LIBLZ4 OFF)
-+  endif ()
+   endif ()
+-  list(APPEND FOLLY_INCLUDE_DIRECTORIES ${LZ4_INCLUDE_DIR})
  endif ()
  folly_add_external_library(lz4 LIBRARIES ${LZ4_LIBRARY})
  
-@@ -442,6 +460,17 @@
+@@ -401,17 +423,23 @@
+ endif ()
+ folly_add_external_library(zstd LIBRARIES ${ZSTD_LIBRARY})
+ 
+-find_package(Snappy CONFIG)
+-set(FOLLY_HAVE_LIBSNAPPY ${Snappy_FOUND})
+-if(Snappy_FOUND)
+-  if (TARGET Snappy::snappy)
+-    get_target_property(SNAPPY_LIBRARY Snappy::snappy IMPORTED_LOCATION)
+-    if (NOT SNAPPY_LIBRARY)
+-      get_target_property(SNAPPY_LIBRARY Snappy::snappy IMPORTED_LOCATION_RELEASE)
+-    endif ()
+-    message(STATUS "Snappy::snappy library: ${SNAPPY_LIBRARY}")
+-  endif ()
+-  list(APPEND FOLLY_INCLUDE_DIRECTORIES ${SNAPPY_INCLUDE_DIR})
++# Snappy's config defines Snappy::snappy from either its shared or its static
++# library. Ask for the kind folly is built as; folly-config.cmake asks for the
++# same, so the exported Snappy::snappy is the same library for its users.
++# Optional: the config never sets Snappy_<component>_FOUND, so a required
++# component makes it report Snappy as not found.
++if (BUILD_SHARED_LIBS)
++  set(FOLLY_SNAPPY_COMPONENT shared)
++else ()
++  set(FOLLY_SNAPPY_COMPONENT static)
++endif ()
++find_package(Snappy CONFIG OPTIONAL_COMPONENTS ${FOLLY_SNAPPY_COMPONENT})
++if (Snappy_FOUND AND TARGET Snappy::snappy)
++  set(FOLLY_HAVE_LIBSNAPPY ON)
++  set(SNAPPY_LIBRARY Snappy::snappy)
++  message(STATUS "Snappy library: ${SNAPPY_LIBRARY} (${FOLLY_SNAPPY_COMPONENT})")
++else ()
++  set(FOLLY_HAVE_LIBSNAPPY OFF)
+ endif ()
+ folly_add_external_library(snappy LIBRARIES ${SNAPPY_LIBRARY})
+ 
+@@ -444,6 +472,17 @@
    find_library(JEMALLOC_LIBRARY NAMES jemalloc)
    if (JEMALLOC_INCLUDE_DIR AND JEMALLOC_LIBRARY)
      message(STATUS "Found jemalloc: ${JEMALLOC_LIBRARY}")
@@ -75,7 +146,7 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
  endif ()
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -533,9 +533,17 @@
+@@ -536,9 +536,17 @@
      set(HAVE_CMAKE_GTEST OFF)
    endif ()
  
@@ -92,9 +163,9 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
 -    ${FOLLY_DIR}/test/common/TestMain.cpp
 +    ${_folly_test_main_src}
      ${FOLLY_DIR}/test/FBVectorTestUtil.cpp
-     ${FOLLY_DIR}/test/DeterministicSchedule.cpp
-     ${FOLLY_DIR}/test/DeterministicSchedule.h
-@@ -601,6 +609,18 @@
+     ${FOLLY_DIR}/test/SingletonTestStructs.cpp
+     ${FOLLY_DIR}/testing/SocketAddressTestHelper.cpp
+@@ -606,6 +614,18 @@
    # Some tests call the optional libraries directly, which a shared folly does
    # not pass on.
    target_link_libraries(folly_test_support PUBLIC ${folly_external_libraries})
@@ -157,3 +228,19 @@ Fix MinGW-w64 dependency lookup, jemalloc linking and the tests' main().
        LIBRARY DESTINATION ${LIB_INSTALL_DIR}
        ARCHIVE DESTINATION ${LIB_INSTALL_DIR})
    else ()
+--- a/cmake/folly-config.cmake.in
++++ b/cmake/folly-config.cmake.in
+@@ -64,9 +64,11 @@
+ find_dependency(Libevent CONFIG)
+ find_dependency(ZLIB)
+ #find_dependency(BZip2 CONFIG)
+-#find_dependency(lz4 CONFIG)
++if(@FOLLY_LZ4_CONFIG@)
++  find_dependency(lz4 CONFIG)
++endif()
+ find_dependency(zstd CONFIG)
+-find_dependency(Snappy CONFIG)
++find_dependency(Snappy CONFIG OPTIONAL_COMPONENTS @FOLLY_SNAPPY_COMPONENT@)
+ find_dependency(sodium)
+ 
+ # Boost is optional, and only folly/cli's ProgramOptions and the libraries
