@@ -23,7 +23,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
 
 --- a/cmake/folly-config.cmake.in
 +++ b/cmake/folly-config.cmake.in
-@@ -34,7 +34,18 @@
+@@ -56,7 +56,18 @@
  set(FOLLY_LIBRARIES Folly::folly)
  
  # Find folly's dependencies
@@ -318,7 +318,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
  set(FOLLY_HAVE_LIBZ ${ZLIB_FOUND})
  if (ZLIB_FOUND)
    list(APPEND FOLLY_INCLUDE_DIRECTORIES ${ZLIB_INCLUDE_DIRS})
-@@ -463,7 +320,8 @@
+@@ -465,7 +322,8 @@
    # A parent project that found OpenSSL leaves OPENSSL_FOUND set here.
    set(OPENSSL_FOUND OFF)
  else ()
@@ -328,7 +328,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
  endif ()
  # FOLLY_HAVE_OPENSSL decides which libraries are built. Only a system copy
  # reaches folly's export set, so only then does a consumer have to find it.
-@@ -498,9 +356,16 @@
+@@ -500,9 +358,16 @@
    list(REMOVE_ITEM CMAKE_REQUIRED_LIBRARIES ${ZLIB_LIBRARIES})
  endif ()
  
@@ -348,7 +348,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
    list(APPEND FOLLY_INCLUDE_DIRECTORIES ${BZIP2_INCLUDE_DIRS})
  endif ()
  folly_add_external_library(bz2 LIBRARIES ${BZIP2_LIBRARIES})
-@@ -512,23 +377,38 @@
+@@ -514,23 +379,38 @@
  endif ()
  folly_add_external_library(lzma LIBRARIES ${LIBLZMA_LIBRARIES})
  
@@ -394,7 +394,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
    list(APPEND FOLLY_INCLUDE_DIRECTORIES ${SNAPPY_INCLUDE_DIR})
  endif ()
  folly_add_external_library(snappy LIBRARIES ${SNAPPY_LIBRARY})
-@@ -554,6 +434,24 @@
+@@ -556,6 +436,24 @@
  list(APPEND FOLLY_LINK_LIBRARIES ${CMAKE_DL_LIBS})
  list(APPEND CMAKE_REQUIRED_LIBRARIES ${CMAKE_DL_LIBS})
  
@@ -419,7 +419,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
  if (PYTHON_EXTENSIONS)
    find_package(
      Python3
-@@ -584,7 +482,12 @@
+@@ -586,7 +484,12 @@
  endif ()
  folly_add_external_library(backtrace LIBRARIES ${folly_backtrace_libraries})
  
@@ -481,7 +481,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
  configure_file(
    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/folly-config.h.cmake
    ${CMAKE_CURRENT_BINARY_DIR}/folly/folly-config.h
-@@ -1093,10 +1113,37 @@
+@@ -1098,10 +1118,37 @@
      Benchmark.cpp
      TEST
      futures_future_test
@@ -520,7 +520,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
      futures_header_compile_test
      SOURCES
      HeaderCompileTest.cpp
-@@ -1152,7 +1199,6 @@
+@@ -1157,7 +1204,6 @@
      ThenTest.cpp
      TEST
      futures_timekeeper_test
@@ -528,7 +528,7 @@ Build folly on MinGW-w64 against the MSYS2 packaged dependencies.
      SOURCES
      TimekeeperTest.cpp
      TEST
-@@ -1185,7 +1231,6 @@
+@@ -1190,7 +1236,6 @@
      WillEqualTest.cpp
      TEST
      futures_window_test

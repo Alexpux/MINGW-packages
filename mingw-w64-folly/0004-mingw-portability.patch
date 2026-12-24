@@ -32,7 +32,7 @@ missing includes.
    return wrapNoInt(fdatasync, fd);
 --- a/folly/Portability.h
 +++ b/folly/Portability.h
-@@ -728,7 +728,7 @@
+@@ -727,7 +727,7 @@
  #if defined(__NVCC__)
  // For now, NVCC matches other compilers but does not offer coroutines.
  #define FOLLY_HAS_COROUTINES 0
@@ -43,7 +43,7 @@ missing includes.
  // of <coroutine> on Windows we *don't* have coroutines.
 --- a/folly/String.cpp
 +++ b/folly/String.cpp
-@@ -525,7 +525,7 @@
+@@ -507,7 +507,7 @@
  
    // https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man3/strerror_r.3.html
    // http://www.kernel.org/doc/man-pages/online/pages/man3/strerror.3.html
@@ -54,18 +54,25 @@ missing includes.
    // with strerrorlen_s). Note strerror_r and _s have swapped args.
 --- a/folly/concurrency/CacheLocality.cpp
 +++ b/folly/concurrency/CacheLocality.cpp
-@@ -16,7 +16,7 @@
+@@ -14,13 +14,13 @@
+  * limitations under the License.
+  */
+ 
+-#if !defined(_MSC_VER) && !defined(_GNU_SOURCE)
++#if !defined(_WIN32) && !defined(_GNU_SOURCE)
+ #define _GNU_SOURCE 1 // for RTLD_NOLOAD
+ #endif
  
  #include <folly/concurrency/CacheLocality.h>
  
 -#ifndef _MSC_VER
 +#ifndef _WIN32
- #define _GNU_SOURCE 1 // for RTLD_NOLOAD
  #include <dlfcn.h>
  #endif
+ #include <string.h>
 --- a/folly/container/detail/F14Table.h
 +++ b/folly/container/detail/F14Table.h
-@@ -352,7 +352,7 @@
+@@ -366,7 +366,7 @@
      // was 48 bytes of assembly (even after using the same multiplicand
      // for both steps) and this one was 27 bytes, for example.
      auto const kMul = 0xc4ceb9fe1a85ec53ULL;
@@ -76,7 +83,7 @@ missing includes.
          static_cast<__int64>(hash), static_cast<__int64>(kMul), &signedHi);
 --- a/folly/detail/IPAddressSource.h
 +++ b/folly/detail/IPAddressSource.h
-@@ -244,7 +244,7 @@
+@@ -241,7 +241,7 @@
  }
  
  inline size_t fastIpv6ToBufferUnsafe(const in6_addr& in6Addr, char* str) {
@@ -85,7 +92,7 @@ missing includes.
    const uint16_t* bytes = reinterpret_cast<const uint16_t*>(&in6Addr.u.Word);
  #else
    const uint16_t* bytes = reinterpret_cast<const uint16_t*>(&in6Addr.s6_addr16);
-@@ -275,7 +275,7 @@
+@@ -272,7 +272,7 @@
  // sizeof("ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255") bytes.
  inline size_t fastIpv6CompressedToBufferUnsafe(
      const in6_addr& in6Addr, char* str) {
@@ -125,7 +132,7 @@ missing includes.
  
  //  implementations ---
  
-@@ -548,7 +548,7 @@
+@@ -552,7 +552,7 @@
  
  #endif // defined(__FreeBSD__)
  
@@ -134,7 +141,7 @@ missing includes.
  
  template <typename T>
  static T* win32_decode_pointer(T* ptr) {
-@@ -671,7 +671,7 @@
+@@ -675,7 +675,7 @@
    return win32_get_record_sptr(ptr).use_count();
  }
  
@@ -207,7 +214,7 @@ missing includes.
  char* mktemp(char* tn) {
    return _mktemp(tn);
  }
-@@ -76,6 +78,7 @@
+@@ -94,6 +96,7 @@
    // I sure hope the caller gave us _MAX_PATH space in the buffer....
    return _fullpath(resolved_path, path, _MAX_PATH);
  }
@@ -215,7 +222,7 @@ missing includes.
  
  int setenv(const char* name, const char* value, int overwrite) {
    if (overwrite == 0 && getenv(name) != nullptr) {
-@@ -165,7 +168,7 @@
+@@ -183,7 +186,7 @@
      }
    }
  
@@ -446,7 +453,7 @@ missing includes.
      static_assert(detail_num_ptrs_in_exception_ptr == 1);
 --- a/folly/testing/TestUtil.cpp
 +++ b/folly/testing/TestUtil.cpp
-@@ -168,7 +168,7 @@
+@@ -171,7 +171,7 @@
  namespace detail {
  
  SavedState disableInvalidParameters() {
@@ -455,7 +462,7 @@ missing includes.
    SavedState ret;
    ret.previousThreadLocalHandler = _set_thread_local_invalid_parameter_handler(
        [](const wchar_t*,
-@@ -183,7 +183,7 @@
+@@ -186,7 +186,7 @@
  #endif
  }
  

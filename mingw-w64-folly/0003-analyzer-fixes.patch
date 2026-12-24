@@ -1,6 +1,6 @@
 Fixes for issues reported by static analyzers: uninitialized members,
 missing return statements, self-assignment, wrong sizeof, postfix
-operators returning references, integer overflow in a size computation.
+operators returning references.
 
 --- a/folly/CancellationToken.cpp
 +++ b/folly/CancellationToken.cpp
@@ -15,7 +15,7 @@ operators returning references, integer overflow in a size computation.
      *callback->prevNext_ = callback->next_;
 --- a/folly/Executor.h
 +++ b/folly/Executor.h
-@@ -461,8 +461,8 @@
+@@ -454,8 +454,8 @@
  }
  
  struct ExecutorBlockingContext {
@@ -26,7 +26,7 @@ operators returning references, integer overflow in a size computation.
    Executor* ex = nullptr;
    std::string_view tag;
  };
-@@ -471,7 +471,7 @@
+@@ -464,7 +464,7 @@
      "non-standard layout");
  
  struct ExecutorBlockingList {
@@ -47,7 +47,7 @@ operators returning references, integer overflow in a size computation.
    /**
 --- a/folly/FBString.h
 +++ b/folly/FBString.h
-@@ -272,6 +272,7 @@
+@@ -275,6 +275,7 @@
    }
  
    fbstring_core& operator=(const fbstring_core& rhs) = delete;
@@ -57,7 +57,7 @@ operators returning references, integer overflow in a size computation.
      // Take goner's guts
 --- a/folly/ScopeGuard.h
 +++ b/folly/ScopeGuard.h
-@@ -178,6 +178,7 @@
+@@ -177,6 +177,7 @@
    }
  
    void* operator new(std::size_t) = delete;
@@ -65,23 +65,9 @@ operators returning references, integer overflow in a size computation.
  
    constexpr void execute() noexcept(InvokeNoexcept) {
      //  no exception can be thrown under constant evaluation, so the
---- a/folly/String.cpp
-+++ b/folly/String.cpp
-@@ -204,9 +204,9 @@
-   }
- 
-   // Couldn't fit.  Heap allocate a buffer, oh well.
--  std::unique_ptr<char[]> heap_buffer(new char[size_t(bytes_used + 1)]);
-+  std::unique_ptr<char[]> heap_buffer(new char[size_t(bytes_used) + 1]);
-   int final_bytes_used = stringAppendfImplHelper(
--      heap_buffer.get(), size_t(bytes_used + 1), format, args);
-+      heap_buffer.get(), size_t(bytes_used) + 1, format, args);
-   if (final_bytes_used < 0) {
-     throw std::runtime_error(
-         to<std::string>(
 --- a/folly/ThreadLocal.h
 +++ b/folly/ThreadLocal.h
-@@ -350,7 +350,7 @@
+@@ -345,7 +345,7 @@
          return *this;
        }
  
@@ -90,7 +76,7 @@ operators returning references, integer overflow in a size computation.
          Iterator copy(*this);
          increment();
          return copy;
-@@ -361,7 +361,7 @@
+@@ -356,7 +356,7 @@
          return *this;
        }
  
@@ -99,7 +85,7 @@ operators returning references, integer overflow in a size computation.
          Iterator copy(*this);
          decrement();
          return copy;
-@@ -413,6 +413,7 @@
+@@ -408,6 +408,7 @@
        swap(id_, other.id_);
        wlockedThreadEntrySet_.unlock();
        swap(wlockedThreadEntrySet_, other.wlockedThreadEntrySet_);
@@ -109,7 +95,7 @@ operators returning references, integer overflow in a size computation.
      Accessor() = default;
 --- a/folly/Try-inl.h
 +++ b/folly/Try-inl.h
-@@ -251,6 +251,9 @@
+@@ -258,6 +258,9 @@
  }
  
  Try<void>& Try<void>::operator=(const Try<void>& t) noexcept {
@@ -132,7 +118,7 @@ operators returning references, integer overflow in a size computation.
  template <typename T>
 --- a/folly/io/IOBuf.cpp
 +++ b/folly/io/IOBuf.cpp
-@@ -495,7 +495,7 @@
+@@ -502,7 +502,7 @@
        prev_(this) {
    // do not allow only user data without a freeFn
    // since we use that for folly::sizedFree
@@ -141,7 +127,7 @@ operators returning references, integer overflow in a size computation.
  
    auto rollback = makeGuard([&] { //
      takeOwnershipError(freeOnError, buf, freeFn, userData);
-@@ -546,7 +546,7 @@
+@@ -553,7 +553,7 @@
    // do not allow only user data without a freeFn
    // since we use that for folly::sizedFree
    DCHECK(
@@ -186,12 +172,12 @@ operators returning references, integer overflow in a size computation.
  
 --- a/folly/synchronization/HazptrObj.h
 +++ b/folly/synchronization/HazptrObj.h
-@@ -97,7 +97,7 @@
+@@ -99,7 +99,7 @@
  
    static constexpr uintptr_t kTagBit = 1u;
  
--  ReclaimFnPtr reclaim_;
-+  ReclaimFnPtr reclaim_{nullptr};
+-  ReclaimFn* reclaim_;
++  ReclaimFn* reclaim_{nullptr};
    Obj* next_;
    uintptr_t cohort_tag_;
  
