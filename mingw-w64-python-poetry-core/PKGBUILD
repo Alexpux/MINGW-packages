@@ -7,7 +7,7 @@ pkgver=2.5.0
 pkgrel=2
 pkgdesc="Poetry PEP 517 Build Backend (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url="https://github.com/python-poetry/poetry-core"
 msys2_repository_url="https://github.com/python-poetry/poetry-core"
 msys2_references=(
@@ -20,7 +20,6 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-build"
   "${MINGW_PACKAGE_PREFIX}-python-installer"
 )
-if [[ ${MSYSTEM} != MINGW64 ]]; then
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-pytest"
   "${MINGW_PACKAGE_PREFIX}-python-pytest-cov"
@@ -30,7 +29,6 @@ checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-virtualenv"
   "${MINGW_PACKAGE_PREFIX}-python-trove-classifiers"
 )
-fi
 source=("https://pypi.org/packages/source/${_realname::1}/${_realname}/${_realname/-/_}-${pkgver}.tar.gz")
 sha256sums=('81d04c9253b19d0604718268d781867c8f7b2128e5b25bbf1e84141eec6b89c4')
 
