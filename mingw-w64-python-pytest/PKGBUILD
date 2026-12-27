@@ -7,7 +7,7 @@ pkgver=9.2.0
 pkgrel=2
 pkgdesc='simple powerful testing with Python (mingw-w64)'
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url='https://pytest.org/'
 msys2_repository_url='https://github.com/pytest-dev/pytest/'
 msys2_references=(
@@ -29,7 +29,6 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-setuptools"
   "${MINGW_PACKAGE_PREFIX}-python-setuptools-scm"
 )
-if [[ ${MSYSTEM} != MINGW64 ]]; then
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-argcomplete"
   "${MINGW_PACKAGE_PREFIX}-python-attrs"
@@ -39,7 +38,6 @@ checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-requests"
   "${MINGW_PACKAGE_PREFIX}-python-xmlschema"
 )
-fi
 options=('!strip')
 source=("https://pypi.org/packages/source/${_realname::1}/${_realname}/${_realname}-${pkgver}.tar.gz")
 sha256sums=('97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b')
