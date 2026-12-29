@@ -6,13 +6,13 @@ _realname=gdk-pixbuf2
 pkgbase=mingw-w64-${_realname}
 pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}"
-  $([[ ${MSYSTEM} == MINGW64 ]] || echo "${MINGW_PACKAGE_PREFIX}-${_realname}-docs")
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-docs"
 )
 pkgver=2.44.8
 pkgrel=2
 pkgdesc="An image loading library (mingw-w64)"
 arch=('any')
-mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url="https://gitlab.gnome.org/GNOME/gdk-pixbuf"
 msys2_repository_url='https://gitlab.gnome.org/GNOME/gdk-pixbuf'
 msys2_references=(
@@ -30,24 +30,20 @@ depends=(
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
   "${MINGW_PACKAGE_PREFIX}-gettext-tools"
+  "${MINGW_PACKAGE_PREFIX}-gi-docgen"
   "${MINGW_PACKAGE_PREFIX}-gobject-introspection"
   "${MINGW_PACKAGE_PREFIX}-meson"
   "${MINGW_PACKAGE_PREFIX}-pkgconf"
-  $([[ ${MSYSTEM} == MINGW64 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-gi-docgen" \
-    "${MINGW_PACKAGE_PREFIX}-python-docutils" \
-  )
+  "${MINGW_PACKAGE_PREFIX}-python-docutils"
 )
-if [[ ${MSYSTEM} != MINGW64 ]]; then
-  optdepends=(
-    "${MINGW_PACKAGE_PREFIX}-libwmf: Load .wmf and .apm"
-    "${MINGW_PACKAGE_PREFIX}-libavif: Load .avif"
-    "${MINGW_PACKAGE_PREFIX}-libheif: Load .heif, .heic, and .avif"
-    "${MINGW_PACKAGE_PREFIX}-libjxl: Load .jxl"
-    "${MINGW_PACKAGE_PREFIX}-librsvg: Load .svg, .svgz, and .svg.gz"
-    "${MINGW_PACKAGE_PREFIX}-webp-pixbuf-loader: Load .webp"
-  )
-fi
+optdepends=(
+  "${MINGW_PACKAGE_PREFIX}-libwmf: Load .wmf and .apm"
+  "${MINGW_PACKAGE_PREFIX}-libavif: Load .avif"
+  "${MINGW_PACKAGE_PREFIX}-libheif: Load .heif, .heic, and .avif"
+  "${MINGW_PACKAGE_PREFIX}-libjxl: Load .jxl"
+  "${MINGW_PACKAGE_PREFIX}-librsvg: Load .svg, .svgz, and .svg.gz"
+  "${MINGW_PACKAGE_PREFIX}-webp-pixbuf-loader: Load .webp"
+)
 install=${_realname}-${MSYSTEM}.install
 source=("https://download.gnome.org/sources/gdk-pixbuf/${pkgver%.*}/gdk-pixbuf-${pkgver}.tar.xz"
         0003-fix-dllmain.patch
@@ -105,12 +101,6 @@ build() {
     -Dothers=enabled
   )
 
-  if [[ ${MSYSTEM} == MINGW64 ]]; then
-    _meson_options+=(
-      -Dman=false
-    )
-  fi
-
   # Does not enable DLL_EXPORT, keeps DllMain far away (#17643)
   # gir disabled. ERROR: can't resolve libraries to shared libraries
   CFLAGS+=" ${_static_flags[@]}" \
@@ -151,10 +141,8 @@ package_gdk-pixbuf2() {
     install -Dt "$pkgdir/usr/share/libalpm/hooks" -m644 "${hook_path}"
   done
 
-  if [[ ${MSYSTEM} != MINGW64 ]]; then
-    mkdir -p "dest${MINGW_PREFIX}/share"
-    mv "${pkgdir}${MINGW_PREFIX}/share/doc" "dest${MINGW_PREFIX}/share/doc"
-  fi
+  mkdir -p "dest${MINGW_PREFIX}/share"
+  mv "${pkgdir}${MINGW_PREFIX}/share/doc" "dest${MINGW_PREFIX}/share/doc"
 
   install -Dm644 "gdk-pixbuf-${pkgver}/COPYING" -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/"
 }
