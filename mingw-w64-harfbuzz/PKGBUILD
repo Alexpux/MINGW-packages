@@ -5,16 +5,14 @@ _realname=harfbuzz
 pkgbase="mingw-w64-${_realname}"
 pkgname=(
   "${MINGW_PACKAGE_PREFIX}-${_realname}"
-  $([[ ${MSYSTEM} == MINGW64 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-cairo" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-icu" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-utils" \
-    "${MINGW_PACKAGE_PREFIX}-${_realname}-docs" \
-  )
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-cairo"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-icu"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-utils"
+  "${MINGW_PACKAGE_PREFIX}-${_realname}-docs"
 )
 pkgver=15.2.0
-pkgrel=3
-pkgdesc="OpenType text shaping engine (mingw-w64)"
+pkgrel=4
+pkgdesc='OpenType text shaping engine' # (mingw-w64) suffix added in package_*()
 arch=('any')
 mingw_arch=('ucrt64' 'clang64' 'clangarm64')
 url='https://harfbuzz.github.io/'
@@ -35,24 +33,20 @@ depends=(
 )
 makedepends=(
   "${MINGW_PACKAGE_PREFIX}-cc"
+  "${MINGW_PACKAGE_PREFIX}-cairo"
+  "${MINGW_PACKAGE_PREFIX}-chafa"
   "${MINGW_PACKAGE_PREFIX}-gobject-introspection"
+  "${MINGW_PACKAGE_PREFIX}-gtk-doc"
+  "${MINGW_PACKAGE_PREFIX}-icu"
   "${MINGW_PACKAGE_PREFIX}-meson"
   "${MINGW_PACKAGE_PREFIX}-pkgconf"
   "${MINGW_PACKAGE_PREFIX}-python"
   "${MINGW_PACKAGE_PREFIX}-ragel"
-  $([[ ${MSYSTEM} == MINGW64 ]] || echo \
-    "${MINGW_PACKAGE_PREFIX}-cairo" \
-    "${MINGW_PACKAGE_PREFIX}-chafa" \
-    "${MINGW_PACKAGE_PREFIX}-gtk-doc" \
-    "${MINGW_PACKAGE_PREFIX}-icu" \
-  )
 )
-if [[ ${MSYSTEM} != MINGW64 ]]; then
 checkdepends=(
   "${MINGW_PACKAGE_PREFIX}-python-fonttools"
   "${MINGW_PACKAGE_PREFIX}-python-setuptools"
 )
-fi
 source=(
   "https://github.com/harfbuzz/harfbuzz/releases/download/${pkgver}/${_realname}-${pkgver}.tar.xz"
   "001-fix-build-with-chafa.patch"
@@ -87,31 +81,18 @@ build() {
     --buildtype=plain
     --wrap-mode=nofallback
     -Dauto_features=enabled
+    -Dcairo=enabled
+    -Dchafa=enabled
     -Ddirectwrite=enabled
+    -Ddocs=enabled
     -Dgdi=enabled
     -Dgobject=enabled
+    -Dicu=enabled
     -Dgraphite2=enabled
     -Dtests=disabled
     -Dgpu=disabled
+    -Dutilities=enabled
   )
-
-  if [[ ${MSYSTEM} != MINGW64 ]]; then
-    _meson_opts+=(
-      -Dcairo=enabled
-      -Dchafa=enabled
-      -Ddocs=enabled
-      -Dicu=enabled
-      -Dutilities=enabled
-    )
-  else
-    _meson_opts+=(
-      -Dcairo=disabled
-      -Dchafa=disabled
-      -Dicu=disabled
-      -Ddocs=disabled
-      -Dutilities=disabled
-    )
-  fi
 
   CFLAGS+=" ${_static_flags[@]}" \
   CXXFLAGS+=" ${_static_flags[@]}" \
@@ -166,10 +147,6 @@ package_harfbuzz() {
   meson install -C "build-${MSYSTEM}-shared" --destdir "${pkgdir}"
 
   install -Dm644 "${_realname}-${pkgver}/COPYING" -t "${pkgdir}${MINGW_PREFIX}/share/licenses/${_realname}/"
-
-  if [[ ${MSYSTEM} == MINGW64 ]]; then
-    return
-  fi
 
   cd "${pkgdir}${MINGW_PREFIX}"
 
