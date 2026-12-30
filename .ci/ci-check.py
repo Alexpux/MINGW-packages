@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from __future__ import annotations
+
 import argparse
 import logging
 import os
@@ -13,7 +15,10 @@ from contextlib import contextmanager
 from enum import Enum, auto
 from functools import cache
 from pathlib import Path
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    import pacdb
 
 
 class InstallStatus(Enum):
@@ -70,7 +75,7 @@ def get_msys2_root() -> str:
 
 
 @cache
-def get_pacdb_database(repo_dir: Path):
+def get_pacdb_database(repo_dir: Path) -> pacdb.Database:
     import pacdb
 
     return pacdb.Database("ci", repo_dir / "ci.files.tar.gz")
@@ -299,16 +304,17 @@ def get_pkg_name(pkgloc: Path) -> str:
     return "-".join(pkgloc.name.split("-")[:-3])
 
 
-def get_pkg(repo_dir: Path, pkg_name: str):
+def get_pkg(repo_dir: Path, pkg_name: str) -> pacdb.Package:
     db = get_pacdb_database(repo_dir)
-    pkg = db.get_pkg(pkg_name)
+    pkg = db.get_package(pkg_name)
     if pkg is None:
         raise ValueError(f"Unable to find {pkg_name} in the database.")
     return pkg
 
 
 def get_pkgbuild_file(repo_dir: Path, pkg_name: str) -> Path:
-    return REPO_ROOT / get_pkg(repo_dir, pkg_name).base / "PKGBUILD"
+    pkg = get_pkg(repo_dir, pkg_name)
+    return REPO_ROOT / (pkg.base or pkg.name) / "PKGBUILD"
 
 
 def check_strip_disabled_for_pkg(repo_dir: Path, pkg_name: str) -> bool:

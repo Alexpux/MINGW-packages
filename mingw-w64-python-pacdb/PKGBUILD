@@ -3,7 +3,7 @@
 _realname=pacdb
 pkgbase="mingw-w64-python-${_realname}"
 pkgname=("${MINGW_PACKAGE_PREFIX}-python-${_realname}")
-pkgver=0.3.0
+pkgver=0.9.0
 pkgrel=1
 pkgdesc="Pure-Python module to parse and read pacman sync databases (mingw-w64)"
 arch=('any')
@@ -23,7 +23,7 @@ makedepends=(
   "${MINGW_PACKAGE_PREFIX}-python-installer"
 )
 source=("https://pypi.org/packages/source/${_realname::1}/${_realname}/${_realname}-${pkgver}.tar.gz")
-sha256sums=('b21981d8d7141313815fc305a704c00ef8238b1c5a173582bfc13a4aa1a64db6')
+sha256sums=('898521123fc2103139bc2f016ca5f159d494c342bced1e53b688756cb939feb2')
 
 build() {
   cp -r "${_realname}-${pkgver}" "build-${MSYSTEM}" && cd "build-${MSYSTEM}"
