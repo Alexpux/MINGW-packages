@@ -130,7 +130,7 @@ jobs:
           path: artifacts
 
       - name: Grok packages
-        uses: msys2/package-grokker/grok-artifacts@222fd275fbddcfb255b628a6423e14af517966ab # v0.9.0
+        uses: msys2/package-grokker/grok-artifacts@70877c0500f222d02f0549347a385cce81dcc5b8 # v0.9.1
         if: steps.artifacts.outcome == 'success'
         with:
           repo: ${{ matrix.repo }}
